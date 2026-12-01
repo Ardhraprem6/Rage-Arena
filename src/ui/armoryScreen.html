@@ -1,0 +1,32 @@
+<section class="armory-screen" aria-labelledby="armory-title">
+  <div class="armory-shell">
+    <header class="armory-header">
+      <button class="armory-back" type="button" data-back>‹ Back</button>
+      <h1 id="armory-title">Armory</h1>
+      <p class="armory-wallet"><strong data-balance></strong><span> Coins</span></p>
+    </header>
+    <div class="armory-controls">
+      <div class="armory-tabs" role="group" aria-label="Gear category">
+        <button type="button" data-category="weapon" aria-pressed="true">Weapons</button>
+        <button type="button" data-category="armor" aria-pressed="false">Armor</button>
+      </div>
+      <label>Loadout <select name="loadout"><option value="0">Player 1</option><option value="1">Player 2</option></select></label>
+    </div>
+    <dl class="armory-loadout">
+      <div><dt>Weapon</dt><dd data-weapon></dd></div>
+      <div><dt>Armor</dt><dd data-armor></dd></div>
+    </dl>
+    <ul class="armory-items" aria-label="Gear for sale"></ul>
+    <div class="armory-footer">
+      <p role="status" data-notice></p>
+      <button type="button" data-unequip>Unequip</button>
+    </div>
+    <template data-item>
+      <li class="armory-item">
+        <span class="armory-icon" aria-hidden="true"></span>
+        <div class="armory-item-info"><h2></h2><p></p></div>
+        <div class="armory-transaction"><span data-price></span><button type="button" data-choose></button></div>
+      </li>
+    </template>
+  </div>
+</section>

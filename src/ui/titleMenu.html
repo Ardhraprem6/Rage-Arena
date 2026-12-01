@@ -1,0 +1,50 @@
+<section class="title-screen" aria-labelledby="arcade-title">
+  <div class="title-layout">
+    <header class="title-toolbar">
+      <p class="title-location"><span lang="ja">新宿屋上</span> Shinjuku Rooftop</p>
+      <div class="title-status">
+        <p class="title-coins"><strong data-coins></strong> coins</p>
+        <button class="title-music" type="button" aria-label="Toggle music" aria-pressed="true">
+          <span data-music-status>Music on</span>
+        </button>
+      </div>
+    </header>
+    <div class="title-brand">
+      <h1 id="arcade-title"><span>RAGE</span> <span>ARENA</span></h1>
+      <p lang="ja">レイジ・アリーナ</p>
+    </div>
+    <nav class="title-actions" aria-label="Main menu" data-ui>
+      <button class="title-start" type="button" data-mode="default">Start Fighting</button>
+      <div class="title-modes">
+        <button type="button" data-mode="cpu">Player vs Computer</button>
+        <button type="button" data-mode="local">Player vs Player</button>
+      </div>
+      <div class="title-modes">
+        <button type="button" data-open-armory>Armory</button>
+        <button type="button" data-open-settings>Settings &amp; Controls</button>
+      </div>
+    </nav>
+    <div class="title-cast" aria-hidden="true"></div>
+    <p class="title-audio-hint" data-audio-hint hidden>Press a key or click to start music</p>
+  </div>
+
+  <dialog class="title-settings" aria-labelledby="settings-title">
+    <div class="title-settings-content">
+      <h2 id="settings-title">Settings &amp; Controls</h2>
+      <div class="title-settings-options">
+        <label class="title-difficulty">CPU difficulty
+          <select name="difficulty" autofocus></select>
+        </label>
+        <label><input name="audio" type="checkbox"> Sound effects</label>
+        <label><input name="music" type="checkbox"> Music</label>
+      </div>
+      <table class="title-keyboard">
+        <thead><tr><th scope="col">Action</th><th scope="col">Player 1</th><th scope="col">Player 2</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <p class="title-rage-rule" data-rage-rule></p>
+      <p class="title-pause-rule">Esc pauses and resumes a match.</p>
+      <form class="title-settings-footer" method="dialog"><button class="title-start">Done</button></form>
+    </div>
+  </dialog>
+</section>
