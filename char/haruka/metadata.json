@@ -1,0 +1,36 @@
+{
+  "group_id": "32c84964-97bf-468e-84eb-ff55e7a39f38",
+  "states": [
+    {
+      "character": {
+        "id": "9d9904a4-1ea9-425d-8874-d83a74d33e55",
+        "name": "Idle",
+        "prompt": "make a sexy female character based on the 90s capcom arcade picel style with a big chest , long brown hair , brown skin tanned,",
+        "size": {
+          "width": 92,
+          "height": 92
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-12-01T22:17:16.978216+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-01T22:46:38.401560"
+}

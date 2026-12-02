@@ -43,6 +43,8 @@ Weapon strikes use their own range, damage, and timing. Spark Knuckles cost 180 
 
 Kai Mori’s sheet uses the supplied side-facing idle, cross-punch, and high-kick frames from `char/`. Hira uses the supplied east and north-east sprites from `char/Idle/rotations/`. Her walk, jump, guard, punch, kick, hit reaction, knockout, and Rage poses were generated around that design. `CharacterConfig.js` specifies each fighter’s stats, move timings, and sheet layout. Attack clips follow startup, active, and recovery frames in the 60 Hz simulation. Supply a new image and update its frame dimensions, foot origin, scale, and clip mapping to replace an animation sheet.
 
+Haruka comes from `char/female char.zip`, Arjun from `char/Muscular_Indian_male_wrestler_with.zip`, and Zora from `char/Tall_athletic_voluptuous-Idle.zip`. Their sprite sheets use the supplied idle art and add poses for movement and combat. Both sides can select any of the five fighters in local and CPU matches.
+
 The title’s Workbench typeface is bundled under the SIL Open Font License. The license is in `public/assets/ui/Workbench-OFL.txt`.
 
 `Fighter.js` owns health, movement, and action state. `AttackSystem.js` tracks move timing and per-target connections. `CombatSystem.js` resolves fighter spacing, blocks, damage, and simultaneous hits. `FightScene.js` runs the simulation and match flow, while `FighterView.js` and `GameHUD.js` render that state. The backgrounds, hit spark, sound effects, and icon are bundled locally under `public/assets/`.
