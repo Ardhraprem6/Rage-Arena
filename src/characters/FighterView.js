@@ -15,12 +15,14 @@ export function poseSprite(sprite, character, { key, tick, duration }) {
   const count = clip.frames.length
   // Attack frames follow the simulation phase. Other clips use their configured hold time.
   const index = Math.floor(duration ? tick * count / duration : tick / (clip.hold ?? 1))
-  sprite.setFrame(clip.frames[clip.loop ? index % count : Math.min(index, count - 1)])
+  const frame = clip.loop ? (index % count + count) % count : Math.min(index, count - 1)
+  sprite.setFrame(clip.frames[frame])
 }
 
 export class FighterView {
   constructor(scene, fighter, side, mirrorMatch) {
     this.fighter = fighter
+    this.capturePosition()
     this.groundShade = scene.add.ellipse(fighter.x, fighter.bounds.floor + 2, 132, 19, 0x070812, 0.68).setDepth(2)
     if (mirrorMatch) {
       this.marker = scene.add.ellipse(fighter.x, fighter.bounds.floor + 6, 67, 5, side ? 0x65dfd2 : 0xff675a, 0.76).setDepth(2.5)
@@ -33,19 +35,26 @@ export class FighterView {
     this.aura = scene.add.graphics().setDepth(2.75).setVisible(false)
   }
 
-  sync(flash) {
-    const { x, y, grounded, facing, config, pose } = this.fighter
+  capturePosition() {
+    this.previousX = this.fighter.x
+    this.previousY = this.fighter.y
+  }
+
+  sync(flash, blend = 1) {
+    const { grounded, facing, config, pose } = this.fighter
+    const x = this.previousX + (this.fighter.x - this.previousX) * blend
+    const y = this.previousY + (this.fighter.y - this.previousY) * blend
     this.groundShade.setX(x).setAlpha(grounded ? 1 : 0.47).setScale(grounded ? 1 : 0.76, 1)
     this.marker?.setX(x)
     this.sprite.setPosition(Math.round(x), Math.round(y)).setFlipX(facing < 0)
     poseSprite(this.sprite, config, pose)
     if (flash) this.sprite.setTint(this.fighter.armor?.color ?? 0xffdfa9).setTintMode(Phaser.TintModes.FILL)
     else this.sprite.clearTint()
-    this.syncWeapon(pose.key)
-    this.syncAura()
+    this.syncWeapon(pose.key, x, y)
+    this.syncAura(x, y)
   }
 
-  syncWeapon(clip) {
+  syncWeapon(clip, x, y) {
     if (!this.weaponSprite) return
     const current = this.fighter.attack.current
     const striking = current?.name === 'weapon'
@@ -56,12 +65,12 @@ export class FighterView {
     const active = clip === 'weapon-active'
     const startup = clip === 'weapon-startup'
     const offset = active ? move.hitbox.offset + move.hitbox.reach * 0.56 : startup ? 28 : 50
-    this.weaponSprite.setPosition(this.fighter.x + facing * offset, this.fighter.y - (active ? 130 : 122))
+    this.weaponSprite.setPosition(x + facing * offset, y - (active ? 130 : 122))
       .setFlipX(facing < 0).setAngle(facing * (active ? 0 : startup ? -42 : 31))
   }
 
-  syncAura() {
-    const { x, y, rageFrames, rageActive, rageStartup, knockedOut, config } = this.fighter
+  syncAura(x, y) {
+    const { rageFrames, rageActive, rageStartup, knockedOut, config } = this.fighter
     const visible = rageActive && !knockedOut
     this.aura.setVisible(visible)
     if (!visible) return

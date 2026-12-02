@@ -27,7 +27,10 @@ export const MODE_NAMES = {
 
 export const STAGES = [
   { id: 'rooftop', name: 'SHINJUKU ROOFTOP', source: 'neon-rooftop.png' },
-  { id: 'station', name: 'UNDERGROUND PLATFORM', source: 'underground-platform.png' },
+  { id: 'station', name: 'SHINJUKU UNDERGROUND', source: 'underground-platform.png' },
+  { id: 'dotonbori', name: 'DŌTONBORI CANAL', source: 'dotonbori-canal.png' },
+  { id: 'gion', name: 'GION LANTERN LANE', source: 'gion-lantern-lane.png' },
+  { id: 'fushimi', name: 'FUSHIMI INARI GATES', source: 'fushimi-inari-gates.png' },
 ]
 
 export function getStage(id) {

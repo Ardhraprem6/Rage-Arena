@@ -34,6 +34,7 @@ body { margin: 0; }
 
 #app canvas {
   display: block;
+  image-rendering: pixelated;
   touch-action: none;
   user-select: none;
 }
@@ -498,7 +499,7 @@ body { margin: 0; }
   .title-screen {
     display: block;
     overflow: auto;
-    background: #100e28 url('/assets/backgrounds/title-shinjuku.png') center / auto 100% no-repeat;
+    background: #101521 url('/assets/backgrounds/title-kabukicho.png') center / auto 100% no-repeat;
     image-rendering: pixelated;
   }
 

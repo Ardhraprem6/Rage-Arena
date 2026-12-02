@@ -16,7 +16,7 @@ export class BootScene extends Phaser.Scene {
     })
     this.load.setPath(`${import.meta.env.BASE_URL}assets/`)
     for (const stage of STAGES) this.load.image(stage.id, `backgrounds/${stage.source}`)
-    this.load.image('title-shinjuku', 'backgrounds/title-shinjuku.png')
+    this.load.image('title-kabukicho', 'backgrounds/title-kabukicho.png')
     for (const { id, sheet } of CHARACTERS) {
       this.load.spritesheet(id, `characters/${sheet.source}`, {
         frameWidth: sheet.frameWidth, frameHeight: sheet.frameHeight,
@@ -31,7 +31,7 @@ export class BootScene extends Phaser.Scene {
   }
 
   async create() {
-    const textures = [...STAGES, ...CHARACTERS].map(({ id }) => id).concat('impact-spark', 'title-shinjuku', GEAR_TEXTURE)
+    const textures = [...STAGES, ...CHARACTERS].map(({ id }) => id).concat('impact-spark', 'title-kabukicho', GEAR_TEXTURE)
     if (textures.some((key) => !this.textures.exists(key))) {
       this.status.setText('ASSETS FAILED TO LOAD\nReload the game to try again.')
       return

@@ -1,7 +1,7 @@
 import Phaser from 'phaser'
 import { DIFFICULTIES } from '../ai/EnemyAI.js'
 import { MUSIC_TRACK } from '../audio/backgroundMusic.js'
-import { CHARACTERS } from '../characters/CharacterConfig.js'
+import { getCharacter } from '../characters/CharacterConfig.js'
 import { createFighterSprite, poseSprite } from '../characters/FighterView.js'
 import { CONTROL_ROWS } from '../config/controls.js'
 import { MATCH, RAGE } from '../config/matchConfig.js'
@@ -15,8 +15,8 @@ export class MenuScene extends Phaser.Scene {
   create() {
     this.previewTick = 0
     this.reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    backdrop(this, { id: 'title-shinjuku' })
-    this.featured = CHARACTERS.slice(0, 2)
+    backdrop(this, { id: 'title-kabukicho' })
+    this.featured = [getCharacter('kuro'), getCharacter('tora')]
     this.previews = this.featured.map((character, index) => {
       const x = index ? 1037 : 243
       this.add.ellipse(x, 608, 176, 25, 0x080913, 0.73)

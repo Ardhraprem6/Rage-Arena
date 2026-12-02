@@ -10,7 +10,7 @@ const SELECT_KEYS = {
   KeyA: [0, -1], KeyD: [0, 1],
   ArrowLeft: [1, -1], ArrowRight: [1, 1],
 }
-const PREVIEW_SCALE = 1.31
+const PREVIEW_SCALE = 1.2
 
 export class CharacterSelectScene extends Phaser.Scene {
   constructor() { super('CharacterSelect') }

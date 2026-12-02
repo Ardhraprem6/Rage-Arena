@@ -48,6 +48,7 @@ export class FightScene extends Phaser.Scene {
   startRound() {
     this.round += 1
     this.fighters.forEach((fighter, index) => fighter.reset(MATCH.spawns[index], index ? -1 : 1))
+    this.views.forEach((view) => view.capturePosition())
     this.cpu?.reset()
     this.controls.forEach((control) => control.reset())
     this.flash = [0, 0]
@@ -100,10 +101,11 @@ export class FightScene extends Phaser.Scene {
     let frames = 0
     while (this.accumulator >= MATCH.stepMs && !this.finished) {
       this.accumulator -= MATCH.stepMs
+      this.views.forEach((view) => view.capturePosition())
       this.step()
       frames += 1
     }
-    this.syncScreen(frames)
+    this.syncScreen(frames, this.accumulator / MATCH.stepMs)
   }
 
   step() {
@@ -147,8 +149,8 @@ export class FightScene extends Phaser.Scene {
     }
   }
 
-  syncScreen(frames) {
-    this.views.forEach((view, index) => view.sync(this.flash[index] > 0))
+  syncScreen(frames, blend) {
+    this.views.forEach((view, index) => view.sync(this.flash[index] > 0, blend))
     this.hud.sync(this.fighters, this.timeLeft, this.round, this.wins, frames)
   }
 
