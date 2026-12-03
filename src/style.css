@@ -66,14 +66,52 @@ body { margin: 0; }
   justify-content: space-between;
   min-height: 100svh;
   background:
-    linear-gradient(180deg, rgb(8 10 18 / 64%) 0%, rgb(8 10 18 / 0%) 11%, rgb(8 10 18 / 0%) 76%, rgb(10 12 22 / 94%) 100%),
-    var(--hero-image) center top / cover no-repeat,
-    #0b0e19;
+    linear-gradient(180deg, rgb(12 8 12 / 72%) 0%, rgb(12 8 12 / 14%) 22%, rgb(12 8 12 / 0%) 72%, rgb(12 8 12 / 94%) 100%),
+    var(--hero-image) center bottom / cover no-repeat,
+    #110b10;
+}
+
+.title-brand-banner {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+  padding: 0 12px;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.title-brand-banner h1 {
+  margin: 0;
+  color: var(--arcade-paper);
+  font: 400 clamp(32px, 4.2vw, 54px) / 0.9 var(--arcade-display);
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  text-shadow: 0 4px 0 #1a0d0f, 0 8px 22px rgb(0 0 0 / 90%);
+}
+
+.title-brand-banner h1 span {
+  display: inline-block;
+}
+
+.title-brand-banner h1 span:last-child {
+  color: var(--arcade-flare);
+}
+
+.title-brand-banner p {
+  margin: 3px 0 0;
+  color: var(--arcade-gold);
+  font-family: 'MS Gothic', 'Yu Gothic', sans-serif;
+  font-size: clamp(10px, 1vw, 14px);
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-shadow: 0 2px 10px rgb(0 0 0 / 95%);
 }
 
 .title-hero-spacer {
   flex: 1 1 auto;
-  min-height: clamp(260px, 56svh, 580px);
+  min-height: clamp(240px, 54svh, 540px);
 }
 
 .title-cta-dock {
