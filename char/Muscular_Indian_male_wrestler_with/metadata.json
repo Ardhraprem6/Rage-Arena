@@ -1,0 +1,36 @@
+{
+  "group_id": "2808f4a5-0c35-491a-92fc-ffa5e6964b8e",
+  "states": [
+    {
+      "character": {
+        "id": "e7b7b3fd-f398-490a-8a76-6306702e89da",
+        "name": "Idle",
+        "prompt": "Muscular Indian male wrestler with warm brown skin, thick mustache, short black hair, traditional red langot loincloth and show his abs, white wrist wraps, broad shoulders and oversized fists, side-view fighting stance, crisp 16-bit arcade pixel art, high contrast shading, dark outlines, transparent background",
+        "size": {
+          "width": 64,
+          "height": 64
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-12-01T21:36:41.416995+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-01T22:46:09.723338"
+}
