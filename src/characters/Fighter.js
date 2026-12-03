@@ -6,6 +6,8 @@ const STEP_SECONDS = MATCH.stepMs / 1000
 const PUSH_DECELERATION = 1540
 const INPUT_BUFFER_FRAMES = 6
 const LANDING_FRAMES = 5
+const KNOCKDOWN_FRAMES = 44
+const GETUP_FRAMES = 12
 
 export const NEUTRAL = { move: 0, block: false, jump: false, attack: null, power: false }
 
@@ -31,6 +33,7 @@ export class Fighter {
     if (this.attack.current) return this.attack.pose
     if (this.state === 'walk') return { key: 'walk', tick: this.strideTick }
     if (this.state === 'land') return { key: 'land', tick: LANDING_FRAMES - this.landing, duration: LANDING_FRAMES }
+    if (this.state === 'getup') return { key: 'land', tick: GETUP_FRAMES - this.knockdown, duration: GETUP_FRAMES }
     if (this.state === 'jump') {
       const { jumpSpeed } = this.config
       return { key: 'jump', tick: this.verticalSpeed + jumpSpeed, duration: 2 * jumpSpeed }
@@ -49,6 +52,7 @@ export class Fighter {
     this.strideTick = 0
     this.pushSpeed = 0
     this.stun = 0
+    this.knockdown = 0
     this.rageFrames = 0
     this.state = 'idle'
     this.stateTick = 0
@@ -67,7 +71,7 @@ export class Fighter {
   }
 
   face(other) {
-    if (this.attack.current || this.stun || this.rageStartup || this.knockedOut || this.x === other.x) return
+    if (this.attack.current || this.stun || this.knockdown || this.rageStartup || this.knockedOut || this.x === other.x) return
     this.facing = Math.sign(other.x - this.x)
   }
 
@@ -75,6 +79,7 @@ export class Fighter {
     this.attack.advance()
     const stunned = this.stun > 0
     if (stunned) this.stun -= 1
+    if (this.knockdown > 0 && --this.knockdown === 0) this.stun = 0
     if (this.rageActive) this.rageFrames -= 1
     if (this.rageStartup > 0) this.rageStartup -= 1
     if (this.landing > 0) this.landing -= 1
@@ -84,7 +89,7 @@ export class Fighter {
     else if (this.attackBuffer && --this.attackBuffer.frames === 0) this.attackBuffer = null
 
     this.rageBuffer = command.power && this.rageReady ? RAGE.inputBufferFrames : Math.max(0, this.rageBuffer - 1)
-    const canAct = !stunned && !this.knockedOut && !this.attack.current && !this.rageStartup
+    const canAct = !stunned && !this.knockdown && !this.knockedOut && !this.attack.current && !this.rageStartup
     this.blocking = this.grounded && (stunned ? this.blocking : canAct && command.block)
     if (canAct && !this.blocking) {
       if (this.grounded && this.rageBuffer && this.rageReady) this.activateRage()
@@ -110,11 +115,13 @@ export class Fighter {
         this.grounded = true
         this.verticalSpeed = 0
         this.airSpeed = 0
-        this.landing = LANDING_FRAMES
+        if (!this.knockdown && !this.knockedOut) this.landing = LANDING_FRAMES
       }
     }
 
     const state = this.knockedOut ? 'ko'
+      : this.knockdown > GETUP_FRAMES ? 'ko'
+      : this.knockdown > 0 ? 'getup'
       : this.rageStartup ? 'rage'
       : this.blocking ? 'block'
       : stunned ? 'hit'
@@ -134,7 +141,19 @@ export class Fighter {
       this.airSpeed = move * this.speed * this.config.airTravel
       this.jumpBuffer = 0
     }
-    if (this.attackBuffer && this.attack.start(this.attackBuffer.name, this.facing)) this.attackBuffer = null
+    if (this.attackBuffer && this.attack.start(this.attackBuffer.name, this.facing)) {
+      const attackName = this.attackBuffer.name
+      const signature = this.config.signature?.[attackName]
+      if (signature) {
+        if (signature.dash) this.pushSpeed = this.facing * signature.dash
+        if (this.grounded && signature.lift < 0) {
+          this.grounded = false
+          this.verticalSpeed = signature.lift
+          this.airSpeed = this.facing * (signature.dash ?? 0) * 0.45
+        }
+      }
+      this.attackBuffer = null
+    }
   }
 
   chargeRage() {
@@ -154,17 +173,29 @@ export class Fighter {
     this.x = Math.max(this.minX, Math.min(this.maxX, this.x))
   }
 
-  receiveStrike(move, direction, blocked, damage = move.damage) {
+  receiveStrike(move, direction, blocked, damage = move.damage, attackName = 'punch') {
     this.attack.cancel()
     this.rageStartup = 0
     this.blocking = blocked
     this.airSpeed = 0
     this.walkSpeed = 0
     this.landing = 0
-    this.pushSpeed = move.knockback * direction * (blocked ? 0.52 : 1)
-    this.stun = blocked ? move.blockstun : move.hitstun
     if (!blocked) this.health = Math.max(0, this.health - damage)
-    this.state = this.knockedOut ? 'ko' : blocked ? 'block' : 'hit'
+
+    const fallDown = !blocked && (attackName === 'kick' || this.knockedOut)
+    if (fallDown) {
+      this.knockdown = this.knockedOut ? 0 : KNOCKDOWN_FRAMES
+      this.grounded = false
+      this.verticalSpeed = -310
+      this.airSpeed = direction * Math.max(210, move.knockback * 0.56)
+      this.pushSpeed = 0
+      this.stun = KNOCKDOWN_FRAMES
+      this.state = 'ko'
+    } else {
+      this.pushSpeed = move.knockback * direction * (blocked ? 0.52 : 1)
+      this.stun = blocked ? move.blockstun : move.hitstun
+      this.state = this.knockedOut ? 'ko' : blocked ? 'block' : 'hit'
+    }
     this.stateTick = 0
   }
 }

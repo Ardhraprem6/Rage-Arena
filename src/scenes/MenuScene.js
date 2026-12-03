@@ -1,7 +1,6 @@
 import Phaser from 'phaser'
 import { DIFFICULTIES } from '../ai/EnemyAI.js'
 import { MUSIC_TRACK } from '../audio/backgroundMusic.js'
-import { CHARACTERS } from '../characters/CharacterConfig.js'
 import { CONTROL_ROWS } from '../config/controls.js'
 import { RAGE } from '../config/matchConfig.js'
 import { setSettings } from '../config/settings.js'
@@ -12,7 +11,7 @@ export class MenuScene extends Phaser.Scene {
   constructor() { super('Menu') }
 
   create() {
-    backdrop(this, { id: 'title-kabukicho' })
+    backdrop(this, { id: 'home-hero' }, 0.25)
     this.buildTitleMenu()
   }
 
@@ -20,6 +19,8 @@ export class MenuScene extends Phaser.Scene {
     const template = document.createElement('template')
     template.innerHTML = titleMarkup
     this.title = template.content.firstElementChild
+    this.heroStage = this.title.querySelector('[data-hero-stage]')
+    this.heroStage.style.setProperty('--hero-image', `url('${import.meta.env.BASE_URL}assets/backgrounds/home-hero.png')`)
     this.dialog = this.title.querySelector('dialog')
     this.musicButton = this.title.querySelector('.title-music')
     this.musicStatus = this.title.querySelector('[data-music-status]')
@@ -30,7 +31,6 @@ export class MenuScene extends Phaser.Scene {
       setSettings(this.registry, { music: !this.registry.get('settings').music })
     })
 
-    this.buildRoster(this.title.querySelector('[data-fighter-roster]'))
     this.menuButtons = Array.from(this.title.querySelectorAll('.title-actions button'))
     this.menuButtons.forEach((control) => {
       if (control.dataset.mode) control.addEventListener('click', () => this.select(control.dataset.mode))
@@ -57,39 +57,6 @@ export class MenuScene extends Phaser.Scene {
 
   refreshCoins() {
     this.coins.textContent = this.registry.get('profile').coins.toLocaleString('en-US')
-  }
-
-  buildRoster(roster) {
-    for (const [index, fighter] of CHARACTERS.entries()) {
-      const item = document.createElement('li')
-      const button = document.createElement('button')
-      button.className = 'roster-fighter'
-      button.type = 'button'
-      button.dataset.fighter = fighter.id
-      button.style.setProperty('--fighter-accent', `#${fighter.color.toString(16).padStart(6, '0')}`)
-      button.setAttribute('aria-label', `Play as ${fighter.name}`)
-      button.addEventListener('click', () => this.select('default', fighter.id))
-
-      const art = document.createElement('span')
-      art.className = 'roster-fighter-art'
-      const image = document.createElement('img')
-      image.src = `${import.meta.env.BASE_URL}assets/characters/${fighter.id}-lineup.webp`
-      image.alt = ''
-      image.loading = index < 6 ? 'eager' : 'lazy'
-      image.decoding = 'async'
-      art.append(image)
-
-      const identity = document.createElement('span')
-      identity.className = 'roster-fighter-identity'
-      const name = document.createElement('strong')
-      name.textContent = fighter.name
-      const stance = document.createElement('span')
-      stance.textContent = fighter.stance
-      identity.append(name, stance)
-      button.append(art, identity)
-      item.append(button)
-      roster.append(item)
-    }
   }
 
   buildSettings() {
@@ -129,11 +96,11 @@ export class MenuScene extends Phaser.Scene {
 
   handleKey(event) {
     if (this.dialog.open || !this.menuButtons.includes(document.activeElement) || event.ctrlKey || event.altKey || event.metaKey) return
-    if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return
+    if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.key)) return
 
     event.preventDefault()
     const current = this.menuButtons.indexOf(document.activeElement)
-    const step = event.key === 'ArrowUp' ? -1 : 1
+    const step = (event.key === 'ArrowUp' || event.key === 'ArrowLeft') ? -1 : 1
     const next = (current + step + this.menuButtons.length) % this.menuButtons.length
     this.menuButtons[next].focus()
   }

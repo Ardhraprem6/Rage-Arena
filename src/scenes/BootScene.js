@@ -16,7 +16,7 @@ export class BootScene extends Phaser.Scene {
     })
     this.load.setPath(`${import.meta.env.BASE_URL}assets/`)
     for (const stage of STAGES) this.load.image(stage.id, `backgrounds/${stage.source}`)
-    this.load.image('title-kabukicho', 'backgrounds/title-kabukicho.png')
+    this.load.image('home-hero', 'backgrounds/home-hero.png')
     this.load.atlas(FIGHTER_PREVIEWS, 'characters/previews.webp', 'characters/previews.json')
     this.load.image('impact-spark', 'effects/impact-spark.png')
     this.load.spritesheet(GEAR_TEXTURE, `ui/${GEAR_ART}`, { frameWidth: GEAR_ICON_SIZE, frameHeight: GEAR_ICON_SIZE })
@@ -27,13 +27,13 @@ export class BootScene extends Phaser.Scene {
   }
 
   async create() {
-    const textures = STAGES.map(({ id }) => id).concat('impact-spark', 'title-kabukicho', GEAR_TEXTURE, FIGHTER_PREVIEWS)
+    const textures = STAGES.map(({ id }) => id).concat('impact-spark', 'home-hero', GEAR_TEXTURE, FIGHTER_PREVIEWS)
     if (textures.some((key) => !this.textures.exists(key))) {
       this.status.setText('ASSETS FAILED TO LOAD\nReload the game to try again.')
       return
     }
     for (const key of textures) {
-      if (key !== FIGHTER_PREVIEWS) this.textures.get(key).setFilter(Phaser.Textures.FilterMode.NEAREST)
+      if (key !== FIGHTER_PREVIEWS && key !== 'home-hero') this.textures.get(key).setFilter(Phaser.Textures.FilterMode.NEAREST)
     }
     this.registry.set('settings', readSettings())
     this.registry.set('mode', 'cpu')

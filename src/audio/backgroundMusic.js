@@ -1,6 +1,6 @@
 import Phaser from 'phaser'
 
-export const MUSIC_TRACK = 'last-train-brawl'
+export const MUSIC_TRACK = 'japanese-dojo-brawl'
 
 export function startBackgroundMusic(scene) {
   const { cache, game, registry, sound } = scene

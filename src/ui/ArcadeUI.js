@@ -39,15 +39,16 @@ export function button(scene, x, y, width, height, text, action, options = {}) {
   if (arrow) children.push(label(scene, width - 19, height / 2, '›', { size: 34, origin: [1, 0.5] }))
   const root = scene.add.container(x, y, children)
   let active = enabled
+  let isPrimary = primary
   let selected = false
   let hovered = false
 
   function refresh() {
     const focused = selected || hovered
-    fill.setFillStyle(primary ? (focused ? 0xf77462 : 0xdf4b4d) : (focused ? 0x2a2637 : 0x141725))
-    fill.setStrokeStyle(1, focused ? COLORS.red : primary ? 0xf77462 : COLORS.edge)
-    title.setColor(primary ? '#180f1a' : COLORS.white)
-    stripe.setVisible(!primary && focused)
+    fill.setFillStyle(isPrimary ? (focused ? 0xf77462 : 0xdf4b4d) : (focused ? 0x2a2637 : 0x141725))
+    fill.setStrokeStyle(1, focused ? COLORS.red : isPrimary ? 0xf77462 : COLORS.edge)
+    title.setColor(isPrimary ? '#180f1a' : COLORS.white)
+    stripe.setVisible(!isPrimary && focused)
     root.setAlpha(active ? 1 : 0.44)
   }
 
@@ -63,6 +64,7 @@ export function button(scene, x, y, width, height, text, action, options = {}) {
     root,
     activate,
     setText(text) { title.setText(text) },
+    setPrimary(value) { isPrimary = Boolean(value); refresh() },
     setSelected(value) { selected = value; refresh() },
     setEnabled(value) {
       active = value
