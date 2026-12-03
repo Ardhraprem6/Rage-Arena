@@ -41,9 +41,9 @@ Weapon strikes use their own range, damage, and timing. Spark Knuckles cost 180 
 
 ## Fighters and assets
 
-Kai Mori’s sheet uses the supplied side-facing idle, cross-punch, and high-kick frames from `char/`. Hira uses the supplied east and north-east sprites from `char/Idle/rotations/`. The roster uses 256 × 200 pixel frames with a foot line at 177 pixels and nearest-neighbor scaling. The canvas follows the fitted screen’s device-pixel density up to 4K. Animation sheets include intermediate walk, jump, and attack poses plus a short landing clip. Attack clips follow startup, active, and recovery frames in the 60 Hz simulation.
+Kai Mori’s sheet uses the supplied idle, cross-punch, and high-kick frames from `char/`. Hira uses the supplied rotations in `char/Idle/rotations/`. Fighter atlases use trimmed 672 × 480 frames with their feet aligned at 410 pixels. The canvas follows the fitted screen’s device-pixel density up to 4K. Fighter selection uses a shared idle atlas, and matches load the two selected fighters’ combat atlases.
 
-Haruka comes from `char/female char.zip` and Chun-Li uses `char/chun li.png`. The WhatsApp images provide the art for Arudora, Ren, Dhalsim, Gen, Mei, Arjun, and Tora. Kuro uses `char/hgf.jpeg`. Both sides can select any of the twelve fighters in local and CPU matches.
+The gallery shows all eighteen fighters with full-body portraits. Select a portrait to enter fighter selection with that fighter in the first slot. Cammy, Akari, E. Honda, Ryu, and Rook use the five newer images in `char/`. Both sides can select any fighter in local and CPU matches.
 
 The title screen shows Kabukichō Backstreet. The stage selector cycles through Shinjuku Rooftop, Shinjuku Underground, Dōtonbori Canal, Gion Lantern Lane, and Fushimi Inari Gates.
 

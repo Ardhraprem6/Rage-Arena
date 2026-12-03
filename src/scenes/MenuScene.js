@@ -1,10 +1,8 @@
 import Phaser from 'phaser'
 import { DIFFICULTIES } from '../ai/EnemyAI.js'
 import { MUSIC_TRACK } from '../audio/backgroundMusic.js'
-import { getCharacter } from '../characters/CharacterConfig.js'
-import { createFighterSprite, poseSprite } from '../characters/FighterView.js'
 import { CONTROL_ROWS } from '../config/controls.js'
-import { MATCH, RAGE } from '../config/matchConfig.js'
+import { RAGE } from '../config/matchConfig.js'
 import { setSettings } from '../config/settings.js'
 import { backdrop } from '../ui/ArcadeUI.js'
 import titleMarkup from '../ui/titleMenu.html?raw'
@@ -13,15 +11,7 @@ export class MenuScene extends Phaser.Scene {
   constructor() { super('Menu') }
 
   create() {
-    this.previewTick = 0
-    this.reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    backdrop(this, { id: 'title-kabukicho' })
-    this.featured = [getCharacter('kuro'), getCharacter('tora')]
-    this.previews = this.featured.map((character, index) => {
-      const x = index ? 1037 : 243
-      this.add.ellipse(x, 608, 176, 25, 0x080913, 0.73)
-      return createFighterSprite(this, character, x, 605, index ? -1 : 1, 1.58)
-    })
+    backdrop(this, { id: 'home-hero' }, 0.25)
     this.buildTitleMenu()
   }
 
@@ -29,6 +19,8 @@ export class MenuScene extends Phaser.Scene {
     const template = document.createElement('template')
     template.innerHTML = titleMarkup
     this.title = template.content.firstElementChild
+    this.heroStage = this.title.querySelector('[data-hero-stage]')
+    this.heroStage.style.setProperty('--hero-image', `url('${import.meta.env.BASE_URL}assets/backgrounds/home-hero.png')`)
     this.dialog = this.title.querySelector('dialog')
     this.musicButton = this.title.querySelector('.title-music')
     this.musicStatus = this.title.querySelector('[data-music-status]')
@@ -39,12 +31,6 @@ export class MenuScene extends Phaser.Scene {
       setSettings(this.registry, { music: !this.registry.get('settings').music })
     })
 
-    const cast = this.title.querySelector('.title-cast')
-    for (const character of this.featured) {
-      const name = document.createElement('span')
-      name.textContent = character.name
-      cast.append(name)
-    }
     this.menuButtons = Array.from(this.title.querySelectorAll('.title-actions button'))
     this.menuButtons.forEach((control) => {
       if (control.dataset.mode) control.addEventListener('click', () => this.select(control.dataset.mode))
@@ -102,29 +88,21 @@ export class MenuScene extends Phaser.Scene {
     this.audioHint.hidden = !music || !this.sound.locked || this.musicButton.disabled
   }
 
-  select(mode) {
+  select(mode, fighter) {
     if (mode === 'default') mode = this.registry.get('mode')
     this.registry.set('mode', mode)
-    this.scene.start('CharacterSelect', { mode })
+    this.scene.start('CharacterSelect', { mode, fighters: fighter ? [fighter] : undefined })
   }
 
   handleKey(event) {
-    if (this.dialog.open || event.ctrlKey || event.altKey || event.metaKey) return
-    if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return
+    if (this.dialog.open || !this.menuButtons.includes(document.activeElement) || event.ctrlKey || event.altKey || event.metaKey) return
+    if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.key)) return
 
     event.preventDefault()
     const current = this.menuButtons.indexOf(document.activeElement)
-    const step = event.key === 'ArrowUp' ? -1 : 1
-    const next = current < 0 ? 0 : (current + step + this.menuButtons.length) % this.menuButtons.length
+    const step = (event.key === 'ArrowUp' || event.key === 'ArrowLeft') ? -1 : 1
+    const next = (current + step + this.menuButtons.length) % this.menuButtons.length
     this.menuButtons[next].focus()
-  }
-
-  update(_time, delta) {
-    if (this.reducedMotion) return
-    this.previewTick += delta / MATCH.stepMs
-    this.previews.forEach((sprite, index) => poseSprite(sprite, this.featured[index], {
-      key: 'idle', tick: this.previewTick + index * 10,
-    }))
   }
 }
 

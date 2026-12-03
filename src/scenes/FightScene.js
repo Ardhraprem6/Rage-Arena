@@ -1,13 +1,13 @@
 import Phaser from 'phaser'
 import { EnemyAI } from '../ai/EnemyAI.js'
-import { getCharacter } from '../characters/CharacterConfig.js'
+import { CHARACTERS, getCharacter } from '../characters/CharacterConfig.js'
 import { Fighter, NEUTRAL } from '../characters/Fighter.js'
 import { FighterView } from '../characters/FighterView.js'
 import { CombatSystem } from '../combat/CombatSystem.js'
 import { FighterControls, listenKeys } from '../config/controls.js'
-import { getStage, MATCH, SIM_FPS } from '../config/matchConfig.js'
+import { getStage, MATCH, SIM_FPS, VIEW } from '../config/matchConfig.js'
 import { getLoadout } from '../progression/GearCatalog.js'
-import { backdrop } from '../ui/ArcadeUI.js'
+import { backdrop, button, label } from '../ui/ArcadeUI.js'
 import { GameHUD } from '../ui/GameHUD.js'
 
 const NEUTRAL_PAIR = [NEUTRAL, NEUTRAL]
@@ -15,8 +15,39 @@ const NEUTRAL_PAIR = [NEUTRAL, NEUTRAL]
 export class FightScene extends Phaser.Scene {
   constructor() { super('Fight') }
 
-  create({ mode, fighters, stage }) {
-    this.match = { mode, fighters, stage }
+  init({ mode, fighters, stage }) {
+    this.combat = null
+    this.match = { mode, fighters: fighters.map((id) => getCharacter(id).id), stage }
+  }
+
+  preload() {
+    const selected = new Set(this.match.fighters)
+    for (const { id } of CHARACTERS) {
+      if (!selected.has(id) && this.textures.exists(id)) this.textures.remove(id)
+    }
+
+    this.load.setPath(`${import.meta.env.BASE_URL}assets/characters/`)
+    this.loadingLabel = null
+    for (const id of selected) {
+      if (this.textures.exists(id)) continue
+      const { source } = getCharacter(id).sheet
+      this.load.atlas(id, `${source}.webp`, `${source}.json`)
+      this.loadingLabel ??= label(this, VIEW.width / 2, VIEW.height / 2, 'LOADING FIGHTERS', {
+        size: 23, mono: true, origin: [0.5, 0.5],
+      })
+    }
+  }
+
+  create() {
+    const { mode, fighters, stage } = this.match
+    if (fighters.some((id) => !this.textures.exists(id))) {
+      this.loadingLabel?.setText('FIGHTER ART COULD NOT LOAD')
+      button(this, VIEW.width / 2 - 100, VIEW.height / 2 + 35, 200, 49, 'BACK TO FIGHTERS', () => {
+        this.scene.start('CharacterSelect', this.match)
+      }, { align: 'center' })
+      return
+    }
+    this.loadingLabel?.destroy()
     const arena = getStage(stage)
     backdrop(this, arena)
     const profile = this.registry.get('profile')
@@ -78,7 +109,7 @@ export class FightScene extends Phaser.Scene {
   }
 
   pauseMatch() {
-    if (this.paused || this.finished) return
+    if (!this.combat || this.paused || this.finished) return
 
     this.paused = true
     this.controls.forEach((control) => control.reset())
@@ -154,14 +185,94 @@ export class FightScene extends Phaser.Scene {
     this.hud.sync(this.fighters, this.timeLeft, this.round, this.wins, frames)
   }
 
-  showImpact({ defender, blocked, x, y, direction, powered, weapon }) {
-    const color = blocked ? 0x84fff2 : weapon?.color ?? (powered ? 0xff8c4e : 0xffbe75)
-    const spark = this.add.image(x, y, 'impact-spark').setTint(color).setDepth(12).setScale(1.65)
+  showImpact({ defender, blocked, x, y, direction, powered, weapon, attackName }) {
+    const heavy = !blocked && (attackName === 'kick' || Boolean(weapon) || powered)
+    const color = blocked ? 0x84fff2 : weapon?.color ?? (powered ? 0xff6a3d : 0xff9f45)
+    const coreColor = blocked ? 0xd9fffb : 0xfff3b8
+
+    const spark = this.add.image(x, y, 'impact-spark').setTint(color).setDepth(13).setScale(heavy ? 2.15 : 1.7)
       .setAngle(direction * 19).setBlendMode(Phaser.BlendModes.ADD)
-    this.effects.push({ spark, tick: 0, direction })
-    this.hitStop = Math.max(this.hitStop, blocked ? 3 : 5)
+    const ring = this.add.circle(x, y, heavy ? 16 : 12, color, 0).setStrokeStyle(heavy ? 5 : 3, color, 0.95)
+      .setDepth(12).setBlendMode(Phaser.BlendModes.ADD)
+    const flashCore = this.add.circle(x, y, heavy ? 28 : 20, coreColor, 0.92).setDepth(12.5)
+      .setBlendMode(Phaser.BlendModes.ADD)
+
+    let burst = null
+    const particles = []
+    if (!blocked) {
+      burst = this.add.graphics({ x, y }).setDepth(12.2).setBlendMode(Phaser.BlendModes.ADD)
+      const spikes = heavy ? 12 : 9
+      const outerR = heavy ? 54 : 38
+      const innerR = heavy ? 22 : 16
+      const pts = []
+      for (let i = 0; i < spikes * 2; i += 1) {
+        const ang = (i * Math.PI) / spikes
+        const r = i % 2 === 0 ? outerR : innerR
+        pts.push({ x: Math.cos(ang) * r, y: Math.sin(ang) * r })
+      }
+      burst.fillStyle(color, 0.72).fillPoints(pts, true)
+      burst.lineStyle(2, coreColor, 0.9).strokePoints(pts, true)
+
+      const count = heavy ? 12 : 8
+      for (let i = 0; i < count; i += 1) {
+        const angle = (Math.PI * 2 * i) / count + (i % 2 ? 0.18 : -0.14)
+        const speed = (heavy ? 5.8 : 4.2) + (i % 3) * 1.4
+        const dot = this.add.circle(x, y, heavy ? 4.5 : 3.5, i % 2 === 0 ? coreColor : color, 0.95)
+          .setDepth(13.2).setBlendMode(Phaser.BlendModes.ADD)
+        particles.push({ dot, vx: Math.cos(angle) * speed + direction * 1.4, vy: Math.sin(angle) * speed - 0.8 })
+      }
+      this.cameras.main.shake(heavy ? 110 : 65, heavy ? 0.0065 : 0.0032)
+      this.playExplosionSound(heavy)
+    }
+
+    this.effects.push({ spark, ring, flashCore, burst, particles, tick: 0, direction, heavy, blocked })
+    this.hitStop = Math.max(this.hitStop, blocked ? 3 : heavy ? 6 : 4)
     if (!blocked) this.flash[this.fighters.indexOf(defender)] = 3
-    this.playEffect(blocked ? 'guard' : 'hit', 0.46)
+    this.playEffect(blocked ? 'guard' : 'hit', heavy ? 0.52 : 0.44)
+  }
+
+  playExplosionSound(heavy) {
+    if (!this.audio || this.sound.locked) return
+    const ctx = this.sound.context
+    if (!ctx) return
+    try {
+      const now = ctx.currentTime
+      const duration = heavy ? 0.28 : 0.18
+
+      // Sub-bass impact boom
+      const osc = ctx.createOscillator()
+      const boomGain = ctx.createGain()
+      osc.type = 'triangle'
+      osc.frequency.setValueAtTime(heavy ? 145 : 175, now)
+      osc.frequency.exponentialRampToValueAtTime(34, now + duration)
+      boomGain.gain.setValueAtTime(heavy ? 0.42 : 0.28, now)
+      boomGain.gain.exponentialRampToValueAtTime(0.001, now + duration)
+      osc.connect(boomGain).connect(ctx.destination)
+      osc.start(now)
+      osc.stop(now + duration)
+
+      // Filtered noise burst for the explosion crackle
+      const samples = Math.floor(ctx.sampleRate * duration)
+      const buffer = ctx.createBuffer(1, samples, ctx.sampleRate)
+      const data = buffer.getChannelData(0)
+      for (let i = 0; i < samples; i += 1) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (samples * 0.28))
+      }
+      const noise = ctx.createBufferSource()
+      noise.buffer = buffer
+      const filter = ctx.createBiquadFilter()
+      filter.type = 'lowpass'
+      filter.frequency.setValueAtTime(heavy ? 1350 : 1050, now)
+      filter.frequency.exponentialRampToValueAtTime(180, now + duration)
+      const noiseGain = ctx.createGain()
+      noiseGain.gain.setValueAtTime(heavy ? 0.36 : 0.24, now)
+      noiseGain.gain.exponentialRampToValueAtTime(0.001, now + duration)
+      noise.connect(filter).connect(noiseGain).connect(ctx.destination)
+      noise.start(now)
+      noise.stop(now + duration)
+    } catch {
+      // Ignore Web Audio errors on restricted devices.
+    }
   }
 
   playEffect(key, volume) {
@@ -171,15 +282,33 @@ export class FightScene extends Phaser.Scene {
   advanceEffects() {
     this.flash = this.flash.map((frames) => Math.max(0, frames - 1))
     this.effects = this.effects.filter((effect) => {
-      const { spark, direction } = effect
+      const { spark, ring, flashCore, burst, particles, direction, heavy } = effect
       const tick = ++effect.tick
-      if (tick >= 12) {
+      const lifetime = heavy ? 16 : 13
+      if (tick >= lifetime) {
         spark.destroy()
+        ring.destroy()
+        flashCore.destroy()
+        burst?.destroy()
+        particles.forEach(({ dot }) => dot.destroy())
         return false
       }
+      const progress = tick / lifetime
       spark.x += direction * 2
       spark.y -= 0.6
-      spark.setAlpha(1 - tick / 12).setScale(1.65 + tick * 0.15)
+      spark.setAlpha(1 - progress).setScale((heavy ? 2.15 : 1.7) + tick * 0.16)
+      ring.setScale(1 + progress * (heavy ? 4.4 : 3.2)).setAlpha(1 - progress)
+      flashCore.setScale(1 + progress * 1.4).setAlpha(Math.max(0, 0.92 * (1 - progress * 1.6)))
+      if (burst) {
+        burst.setScale(0.75 + progress * 1.65).setAngle(direction * tick * 5).setAlpha(Math.max(0, 1 - progress * 1.15))
+      }
+      for (const particle of particles) {
+        particle.dot.x += particle.vx
+        particle.dot.y += particle.vy
+        particle.vy += 0.24
+        particle.vx *= 0.94
+        particle.dot.setAlpha(1 - progress).setScale(Math.max(0.2, 1 - progress * 0.8))
+      }
       return true
     })
   }

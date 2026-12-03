@@ -1,9 +1,12 @@
 import Phaser from 'phaser'
+import { FIGHTER_PREVIEWS } from './CharacterConfig.js'
 import { RAGE } from '../config/matchConfig.js'
 import { GEAR_TEXTURE } from '../progression/GearCatalog.js'
 
-export function createFighterSprite(scene, character, x, y, facing = 1, magnification = 1) {
-  return scene.add.sprite(x, y, character.id, character.sheet.clips.idle.frames[0])
+export function createFighterSprite(scene, character, x, y, facing = 1, magnification = 1, texture = character.id) {
+  const idle = character.sheet.clips.idle.frames[0]
+  const frame = texture === FIGHTER_PREVIEWS ? `${character.id}/${idle}` : idle
+  return scene.add.sprite(x, y, texture, frame)
     .setOrigin(...character.sheet.origin)
     .setScale(character.sheet.scale * magnification)
     .setFlipX(facing < 0)
@@ -16,7 +19,8 @@ export function poseSprite(sprite, character, { key, tick, duration }) {
   // Attack frames follow the simulation phase. Other clips use their configured hold time.
   const index = Math.floor(duration ? tick * count / duration : tick / (clip.hold ?? 1))
   const frame = clip.loop ? (index % count + count) % count : Math.min(index, count - 1)
-  sprite.setFrame(clip.frames[frame])
+  const indexInAtlas = clip.frames[frame]
+  sprite.setFrame(sprite.texture.key === FIGHTER_PREVIEWS ? `${character.id}/${indexInAtlas}` : indexInAtlas)
 }
 
 export class FighterView {
@@ -27,6 +31,8 @@ export class FighterView {
     if (mirrorMatch) {
       this.marker = scene.add.ellipse(fighter.x, fighter.bounds.floor + 6, 67, 5, side ? 0x65dfd2 : 0xff675a, 0.76).setDepth(2.5)
     }
+    this.trail = createFighterSprite(scene, fighter.config, fighter.x, fighter.y, fighter.facing)
+      .setDepth(2.9 + side).setAlpha(0).setVisible(false)
     this.sprite = createFighterSprite(scene, fighter.config, fighter.x, fighter.y, fighter.facing).setDepth(3 + side)
     if (fighter.weapon) {
       this.weaponSprite = scene.add.sprite(0, 0, GEAR_TEXTURE, fighter.weapon.icon).setDisplaySize(fighter.weapon.span, fighter.weapon.span)
@@ -41,13 +47,61 @@ export class FighterView {
   }
 
   sync(flash, blend = 1) {
-    const { grounded, facing, config, pose } = this.fighter
+    const { grounded, facing, config, pose, state, stateTick, attack } = this.fighter
     const x = this.previousX + (this.fighter.x - this.previousX) * blend
     const y = this.previousY + (this.fighter.y - this.previousY) * blend
     this.groundShade.setX(x).setAlpha(grounded ? 1 : 0.47).setScale(grounded ? 1 : 0.76, 1)
     this.marker?.setX(x)
-    this.sprite.setPosition(Math.round(x), Math.round(y)).setFlipX(facing < 0)
+
+    const sig = config.signature
+    const baseScale = config.sheet.scale
+    let offsetX = 0
+    let offsetY = 0
+    let angle = 0
+    let scaleX = baseScale
+    let scaleY = baseScale
+
+    if (pose.key === 'idle' && sig?.stance) {
+      const s = sig.stance
+      const wave = Math.sin(stateTick * s.bobSpeed)
+      offsetX = Math.sin(stateTick * s.bobSpeed * 0.5) * s.swayX * facing
+      offsetY = -s.hoverY - Math.abs(wave) * s.bobAmp
+      angle = (s.tilt + wave * 0.8) * facing
+      scaleY = baseScale * (s.scaleY + wave * s.pulse)
+      scaleX = baseScale * (1 - wave * s.pulse * 0.45)
+    } else if (attack.current && sig?.[attack.current.name]) {
+      const a = sig[attack.current.name]
+      const active = pose.key.endsWith('-active')
+      const startup = pose.key.endsWith('-startup')
+      const strength = active ? 1 : startup ? 0.45 : 0.25
+      offsetX = facing * (active ? 10 : 4)
+      angle = facing * a.tilt * strength
+      scaleX = baseScale * (1 + (a.stretchX - 1) * strength)
+      scaleY = baseScale * (1 - (a.stretchX - 1) * 0.25 * strength)
+    } else if (state === 'ko') {
+      const progress = Math.min(1, stateTick / 16)
+      angle = -facing * 42 * progress
+      offsetY = 34 * progress
+    } else if (state === 'getup') {
+      const progress = Math.max(0, 1 - pose.tick / (pose.duration || 12))
+      angle = -facing * 32 * progress
+      offsetY = 26 * progress
+    }
+
+    const drawX = Math.round(x + offsetX)
+    const drawY = Math.round(y + offsetY)
+    this.sprite.setPosition(drawX, drawY).setFlipX(facing < 0).setAngle(angle).setScale(scaleX, scaleY)
     poseSprite(this.sprite, config, pose)
+
+    // Render signature afterimage trail during active trademark punches and kicks.
+    const showTrail = attack.current && attack.current.name !== 'weapon' && pose.key.endsWith('-active')
+    this.trail.setVisible(Boolean(showTrail))
+    if (showTrail) {
+      this.trail.setPosition(drawX - facing * 22, drawY).setFlipX(facing < 0).setAngle(angle * 0.7)
+        .setScale(scaleX, scaleY).setTint(config.color).setAlpha(0.42)
+      poseSprite(this.trail, config, pose)
+    }
+
     if (flash) this.sprite.setTint(this.fighter.armor?.color ?? 0xffdfa9).setTintMode(Phaser.TintModes.FILL)
     else this.sprite.clearTint()
     this.syncWeapon(pose.key, x, y)

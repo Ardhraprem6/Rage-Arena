@@ -30,14 +30,14 @@ export class CombatSystem {
       attacker.attack.registerHit(defender)
       if (!blocked) attacker.chargeRage()
     }
-    for (const { defender, move, direction, blocked, damage } of impacts) {
-      defender.receiveStrike(move, direction, blocked, damage)
+    for (const { defender, move, direction, blocked, damage, attackName } of impacts) {
+      defender.receiveStrike(move, direction, blocked, damage, attackName)
     }
     return impacts
   }
 
   detect(attacker, defender) {
-    if (attacker.knockedOut || defender.knockedOut) return null
+    if (attacker.knockedOut || defender.knockedOut || defender.knockdown > 0) return null
 
     const box = attacker.attack.getHitbox(attacker, defender)
     const target = hurtbox(defender)
@@ -51,6 +51,7 @@ export class CombatSystem {
       attacker,
       defender,
       move,
+      attackName: name,
       damage: Math.round(move.damage * multiplier * (1 - resistance)),
       powered,
       weapon: name === 'weapon' ? attacker.weapon : null,
