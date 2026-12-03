@@ -57,24 +57,24 @@ export class CharacterSelectScene extends Phaser.Scene {
 
   create() {
     this.stageImage = backdrop(this, this.stage, 0.8)
-    this.add.rectangle(0, 0, 1280, 118, 0x080b15, 0.72).setOrigin(0)
-    this.add.rectangle(0, 118, 1280, 2, 0xff675a, 0.45).setOrigin(0)
+    this.add.rectangle(0, 0, 1280, 118, 0x0e080d, 0.82).setOrigin(0)
+    this.add.rectangle(0, 118, 1280, 2, COLORS.gold, 0.55).setOrigin(0)
 
     label(this, 56, 34, 'CHOOSE YOUR FIGHTERS', { size: 48, retro: true })
     label(this, 56, 88, ALL_FIGHTERS_UNLOCKED
-      ? 'RYU & AKARI ARE FREE · ALL FIGHTERS OPEN NOW (LAUNCH PRICES SHOWN)'
+      ? 'RYU & AKARI ARE FREE · ALL FIGHTERS OPEN NOW (PRICES SHOWN)'
       : 'RYU & AKARI ARE FREE · UNLOCK MORE FIGHTERS WITH COINS', {
-      size: 13, mono: true, color: '#d7c9bd', spacing: 1,
+      size: 13, mono: true, color: '#dccab9', spacing: 1,
     })
-    this.coinsLabel = label(this, 1224, 38, '', { size: 18, mono: true, color: '#ffd893', origin: [1, 0], spacing: 1 })
-    label(this, 1224, 68, MODE_NAMES[this.mode], { size: 20, origin: [1, 0], color: '#83e6dc', spacing: 1 })
+    this.coinsLabel = label(this, 1224, 38, '', { size: 18, mono: true, color: '#e8b85c', origin: [1, 0], spacing: 1 })
+    label(this, 1224, 68, MODE_NAMES[this.mode], { size: 20, origin: [1, 0], color: '#4fc4b4', spacing: 1 })
 
     this.slots.forEach((slot, side) => this.buildSlot(slot, side))
 
     // Center VS emblem between the two fighter cards.
-    const vsRing = this.add.circle(640, 365, 28, 0x111524, 0.96).setStrokeStyle(2, 0xff675a, 0.9)
+    const vsRing = this.add.circle(640, 365, 29, 0x160f16, 0.96).setStrokeStyle(2, COLORS.gold, 0.95)
     vsRing.setDepth(2)
-    label(this, 640, 365, 'VS', { size: 22, retro: true, color: '#ffeab6', origin: [0.5, 0.5] }).setDepth(3)
+    label(this, 640, 365, 'VS', { size: 22, retro: true, color: '#f5ebd6', origin: [0.5, 0.5] }).setDepth(3)
 
     button(this, 56, 616, 140, 50, 'BACK', () => this.scene.start('Menu'), { align: 'center' })
     button(this, 211, 616, 110, 50, 'ARMORY', () => this.openArmory(), { align: 'center', size: 20 })
@@ -101,43 +101,43 @@ export class CharacterSelectScene extends Phaser.Scene {
     slot.panel = panel(this, x, 146, 546, 440, 0.94)
     slot.topBar = this.add.rectangle(x, 146, 546, 4, accent).setOrigin(0)
     slot.previewCenterX = x + PREVIEW.left + PREVIEW.width / 2
-    slot.previewBox = this.add.rectangle(x + PREVIEW.left, PREVIEW.top, PREVIEW.width, PREVIEW.height, 0x1d2233, 0.92)
-      .setOrigin(0).setStrokeStyle(1, 0x454b63, 0.8)
+    slot.previewBox = this.add.rectangle(x + PREVIEW.left, PREVIEW.top, PREVIEW.width, PREVIEW.height, 0x1c131b, 0.92)
+      .setOrigin(0).setStrokeStyle(1, COLORS.edge, 0.9)
     slot.previewGlow = this.add.ellipse(slot.previewCenterX, PREVIEW.floor - 48, 175, 190, accent, 0.08)
-    this.add.ellipse(slot.previewCenterX, PREVIEW.floor + 1, 168, 22, 0x070a14, 0.85)
-    label(this, x + 23, 173, seatName, { size: 15, mono: true, color: side ? '#83e6dc' : '#ff8c7f', spacing: 1 })
+    this.add.ellipse(slot.previewCenterX, PREVIEW.floor + 1, 168, 22, 0x080509, 0.88)
+    label(this, x + 23, 173, seatName, { size: 15, mono: true, color: side ? '#6fd4c4' : '#f26d5b', spacing: 1 })
     slot.counter = label(this, x + 23, 196, '', { size: 12, mono: true, color: COLORS.muted, spacing: 1 })
 
     const character = CHARACTERS[slot.index]
     slot.sprite = createFighterSprite(this, character, slot.previewCenterX, PREVIEW.floor, side ? -1 : 1, PREVIEW_SCALE, FIGHTER_PREVIEWS)
-    slot.lockTagBg = this.add.rectangle(slot.previewCenterX, PREVIEW.top + 22, 220, 26, 0x0a0d18, 0.88)
-      .setStrokeStyle(1, 0xffd893, 0.6)
+    slot.lockTagBg = this.add.rectangle(slot.previewCenterX, PREVIEW.top + 22, 224, 26, 0x120b11, 0.9)
+      .setStrokeStyle(1, COLORS.gold, 0.65)
     slot.lockTag = label(this, slot.previewCenterX, PREVIEW.top + 22, '', {
-      size: 13, mono: true, color: '#ffd893', origin: [0.5, 0.5], spacing: 1,
+      size: 12, mono: true, color: '#e8b85c', origin: [0.5, 0.5], spacing: 1,
     })
 
-    slot.name = label(this, x + 23, 234, '', { size: 44, spacing: 0.5 })
-    slot.stance = label(this, x + 23, 290, '', { size: 13, mono: true, color: COLORS.muted })
-    slot.statusBadge = label(this, x + 23, 314, '', { size: 12, mono: true, color: '#83e6dc', spacing: 1 })
-    slot.movesLabel = label(this, x + 23, 468, '', { size: 11, mono: true, color: '#a6eadb' })
-    slot.loadout = label(this, x + 23, 490, '', { size: 12, mono: true, color: '#ffd893' })
+    slot.name = label(this, x + 23, 232, '', { size: 40, spacing: 0.5, wrapWidth: 230 })
+    slot.stance = label(this, x + 23, 283, '', { size: 12, mono: true, color: COLORS.muted, wrapWidth: 228 })
+    slot.statusBadge = label(this, x + 23, 305, '', { size: 11, mono: true, color: '#6fd4c4', spacing: 0.5, wrapWidth: 228 })
+    slot.movesLabel = label(this, x + 23, 464, '', { size: 11, mono: true, color: '#4fc4b4', wrapWidth: 230 })
+    slot.loadout = label(this, x + 23, 492, '', { size: 11, mono: true, color: '#e8b85c', wrapWidth: 230 })
 
     slot.stats = [
-      { key: 'HEALTH', max: STAT_MAX.health, color: 0x65dfd2 },
-      { key: 'SPEED', max: STAT_MAX.speed, color: 0xffd893 },
-      { key: 'KICK DMG', max: STAT_MAX.kick, color: 0xff675a },
+      { key: 'HEALTH', max: STAT_MAX.health, color: 0x4fc4b4 },
+      { key: 'SPEED', max: STAT_MAX.speed, color: 0xe8b85c },
+      { key: 'KICK DMG', max: STAT_MAX.kick, color: 0xd93829 },
     ].map((stat, index) => {
-      const y = 348 + index * 41
+      const y = 342 + index * 40
       label(this, x + 23, y, stat.key, { size: 13, mono: true, color: COLORS.muted })
       const valueText = label(this, x + 232, y - 2, '', { size: 17, mono: true, origin: [1, 0] })
-      this.add.rectangle(x + 23, y + 21, 209, 6, 0x262b3d).setOrigin(0)
+      this.add.rectangle(x + 23, y + 21, 209, 6, 0x2b1e25).setOrigin(0)
       const bar = this.add.rectangle(x + 23, y + 21, 209, 6, stat.color).setOrigin(0)
       return { valueText, bar, max: stat.max }
     })
 
-    slot.previous = button(this, x + 420, 165, 44, 40, '‹', () => this.cycleFighter(side, -1), { align: 'center', size: 30 })
-    slot.next = button(this, x + 474, 165, 44, 40, '›', () => this.cycleFighter(side, 1), { align: 'center', size: 30 })
-    slot.lock = button(this, x + 23, 522, 232, 46, 'LOCK FIGHTER', () => this.handleSlotAction(side), { arrow: true, size: 20 })
+    slot.previous = button(this, x + 420, 165, 44, 40, '<', () => this.cycleFighter(side, -1), { align: 'center', size: 22 })
+    slot.next = button(this, x + 474, 165, 44, 40, '>', () => this.cycleFighter(side, 1), { align: 'center', size: 22 })
+    slot.lock = button(this, x + 23, 522, 234, 46, 'LOCK FIGHTER', () => this.handleSlotAction(side), { arrow: true, size: 19 })
     slot.accent = accent
   }
 
@@ -218,11 +218,11 @@ export class CharacterSelectScene extends Phaser.Scene {
         slot.lockTag.setVisible(false)
         slot.statusBadge.setText(
           character.price === 0
-            ? 'DEFAULT FIGHTER · FREE'
+            ? 'DEFAULT · FREE'
             : ALL_FIGHTERS_UNLOCKED
-              ? `UNLOCKED NOW · PRICE ${character.price.toLocaleString('en-US')} COINS`
+              ? `OPEN · PRICE ${character.price.toLocaleString('en-US')} COINS`
               : 'UNLOCKED'
-        ).setColor(character.price === 0 || !ALL_FIGHTERS_UNLOCKED ? '#83e6dc' : '#ffd893')
+        ).setColor(character.price === 0 || !ALL_FIGHTERS_UNLOCKED ? '#6fd4c4' : '#e8b85c')
         slot.lock.setText(slot.locked ? 'UNLOCK FIGHTER' : 'LOCK FIGHTER')
         slot.lock.setPrimary(false)
         slot.lock.setSelected(slot.locked)
@@ -252,17 +252,22 @@ export class CharacterSelectScene extends Phaser.Scene {
     const { clips, origin, frameWidth, frameHeight } = sheet
     const { left, top, right, bottom } = getIdleBounds(this.textures.get(FIGHTER_PREVIEWS), character)
     const foot = frameHeight * origin[1]
+    const sx = (sheet.scaleX ?? sheet.scale) * PREVIEW_SCALE
+    const sy = (sheet.scaleY ?? sheet.scale) * PREVIEW_SCALE
     const scale = Math.min(
-      sheet.scale * PREVIEW_SCALE,
+      sy,
       (PREVIEW.width - 2 * PREVIEW.padding) / (right - left),
       (PREVIEW.floor - PREVIEW.top - PREVIEW.padding) / Math.max(1, foot - top),
       (PREVIEW.top + PREVIEW.height - PREVIEW.floor - PREVIEW.padding) / Math.max(1, bottom - foot),
     )
+    const ratio = scale / sy
+    const finalScaleX = sx * ratio
+    const finalScaleY = scale
     const middle = (left + right) / 2
     const visibleOffset = (slot.sprite.flipX ? frameWidth - middle : middle) - frameWidth * origin[0]
 
-    slot.sprite.setFrame(`${character.id}/${clips.idle.frames[0]}`).setOrigin(...origin).setScale(scale)
-      .setPosition(slot.previewCenterX - visibleOffset * scale, PREVIEW.floor)
+    slot.sprite.setFrame(`${character.id}/${clips.idle.frames[0]}`).setOrigin(...origin).setScale(finalScaleX, finalScaleY)
+      .setPosition(slot.previewCenterX - visibleOffset * finalScaleX, PREVIEW.floor)
   }
 
   cycleStage() {

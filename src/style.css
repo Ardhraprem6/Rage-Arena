@@ -8,16 +8,17 @@
 
 :root {
   color-scheme: dark;
-  background: #080a16;
-  color: #f9efdc;
+  background: #0b070c;
+  color: #f5ebd6;
   font-family: 'Barlow Condensed', 'Segoe UI', sans-serif;
   --arcade-display: Workbench, Impact, sans-serif;
-  --arcade-night: #101024;
-  --arcade-panel: #1b1634;
-  --arcade-edge: #80566e;
-  --arcade-paper: #ffeab6;
-  --arcade-flare: #ff735c;
-  --arcade-ink: #201427;
+  --arcade-night: #130c12;
+  --arcade-panel: #1b1118;
+  --arcade-edge: #8a644b;
+  --arcade-paper: #f5ebd6;
+  --arcade-flare: #d93829;
+  --arcade-gold: #e8b85c;
+  --arcade-ink: #1a0d0f;
 }
 
 * { box-sizing: border-box; }
@@ -123,9 +124,9 @@ body { margin: 0; }
 .title-screen button,
 .title-settings select {
   min-height: 38px;
-  background: #1c1c2b;
+  background: #181018;
   color: var(--arcade-paper);
-  border: 1px solid #51404c;
+  border: 1px solid #6f4e45;
   border-radius: 0;
   font-family: inherit;
 }
@@ -134,15 +135,16 @@ body { margin: 0; }
   padding: 0.5em 0.8em;
   cursor: pointer;
   text-transform: uppercase;
+  box-shadow: inset 0 0 0 1px rgb(232 184 92 / 18%);
 }
 
 .title-screen button:hover {
-  border-color: #e8caa3;
-  background: #2c2434;
+  border-color: var(--arcade-gold);
+  background: #291a20;
 }
 
 .title-screen :is(button, select, input):focus-visible {
-  outline: 2px solid #fff2ca;
+  outline: 2px solid var(--arcade-gold);
   outline-offset: 3px;
 }
 
@@ -180,15 +182,17 @@ body { margin: 0; }
   font-weight: 700;
   letter-spacing: 0.04em;
   line-height: 1.2;
-  background: rgb(18 20 34 / 88%);
+  background: rgb(22 14 20 / 90%);
+  border-left: 3px solid var(--arcade-flare);
   backdrop-filter: blur(4px);
 }
 
 .title-actions .title-start,
 .title-settings .title-start {
-  background: linear-gradient(180deg, #ff8d63, #ef4d3e);
-  color: #190e14;
-  border: 2px solid #ffd59e;
+  background: linear-gradient(180deg, #e64833, #b9261b);
+  color: #fff4dc;
+  border: 2px solid var(--arcade-gold);
+  box-shadow: inset 0 0 0 2px rgb(255 244 220 / 20%), 0 10px 26px rgb(0 0 0 / 68%);
   font-family: var(--arcade-display);
   font-weight: 400;
 }
@@ -196,11 +200,11 @@ body { margin: 0; }
 .title-actions .title-play {
   position: relative;
   min-width: clamp(200px, 22vw, 260px);
-  min-height: 48px;
+  min-height: 50px;
   padding: 6px 42px 6px 32px;
   font-size: clamp(22px, 2.2vw, 30px);
-  letter-spacing: 0.08em;
-  box-shadow: 0 10px 28px rgb(0 0 0 / 65%), 0 0 24px rgb(255 112 67 / 42%);
+  letter-spacing: 0.09em;
+  box-shadow: inset 0 0 0 2px rgb(255 244 220 / 24%), 0 12px 30px rgb(0 0 0 / 72%), 0 0 24px rgb(217 56 41 / 48%);
 }
 
 .title-actions .title-play::after {
@@ -215,9 +219,9 @@ body { margin: 0; }
 
 .title-actions .title-start:hover,
 .title-settings .title-start:hover {
-  color: #190e14;
-  background: var(--arcade-paper);
-  border-color: #fff6db;
+  color: #1a0d0f;
+  background: linear-gradient(180deg, #f5d07a, #dca341);
+  border-color: #fff4dc;
 }
 
 .title-audio-hint {
@@ -300,8 +304,9 @@ body { margin: 0; }
   margin: clamp(16px, 5.6svh, 52px) auto;
   padding: 24px 30px 20px;
   color: var(--arcade-paper);
-  background: #101024;
-  border: 2px solid #80566e;
+  background: #130c12;
+  border: 2px solid var(--arcade-gold);
+  box-shadow: 0 16px 42px rgb(0 0 0 / 75%);
 }
 
 .armory-header,
@@ -315,7 +320,7 @@ body { margin: 0; }
 
 .armory-header h1 {
   margin: 0;
-  color: var(--arcade-flare);
+  color: var(--arcade-gold);
   font: 400 clamp(40px, 6.2vw, 72px) / 1 var(--arcade-display);
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -323,7 +328,7 @@ body { margin: 0; }
 
 .armory-wallet {
   margin: 0;
-  color: #ffdd91;
+  color: var(--arcade-gold);
   font-size: clamp(16px, 2.1vw, 23px);
   text-transform: uppercase;
   white-space: nowrap;
@@ -337,7 +342,8 @@ body { margin: 0; }
   padding: 0.48em 0.78em;
   color: var(--arcade-paper);
   background: var(--arcade-panel);
-  border: 2px solid #665274;
+  border: 1px solid var(--arcade-edge);
+  box-shadow: inset 0 0 0 1px rgb(232 184 92 / 20%);
   border-radius: 0;
   font: inherit;
 }
@@ -349,16 +355,16 @@ body { margin: 0; }
 }
 
 .armory-screen :is(button, select):focus-visible {
-  outline: 2px solid #fff2ca;
+  outline: 2px solid var(--arcade-gold);
   outline-offset: 3px;
 }
 
-.armory-screen button:hover:not(:disabled) { border-color: var(--arcade-paper); }
+.armory-screen button:hover:not(:disabled) { border-color: var(--arcade-gold); }
 
 .armory-screen button:disabled {
-  color: #c7b4cb;
-  background: #1a1830;
-  border-color: #42354c;
+  color: #a99794;
+  background: #181016;
+  border-color: #463234;
   cursor: default;
 }
 
@@ -366,9 +372,9 @@ body { margin: 0; }
 
 .armory-tabs button[aria-pressed='true'],
 .armory-transaction button:not(:disabled) {
-  color: var(--arcade-ink);
-  background: var(--arcade-flare);
-  border-color: var(--arcade-flare);
+  color: #fff4dc;
+  background: linear-gradient(180deg, #e64833, #b9261b);
+  border-color: var(--arcade-gold);
 }
 
 .armory-controls label {
@@ -408,11 +414,11 @@ body { margin: 0; }
   gap: 5px 14px;
   min-height: 70px;
   padding: 6px 13px 6px 9px;
-  background: #1b1832;
-  border-left: 3px solid #524162;
+  background: #1c131a;
+  border-left: 3px solid #6f4e45;
 }
 
-.armory-item[data-equipped='true'] { border-left-color: #7cdecb; }
+.armory-item[data-equipped='true'] { border-left-color: var(--arcade-gold); }
 
 .armory-icon {
   display: block;

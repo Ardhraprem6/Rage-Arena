@@ -33,7 +33,9 @@ export class BootScene extends Phaser.Scene {
       return
     }
     for (const key of textures) {
-      if (key !== FIGHTER_PREVIEWS && key !== 'home-hero') this.textures.get(key).setFilter(Phaser.Textures.FilterMode.NEAREST)
+      if (key !== FIGHTER_PREVIEWS && key !== 'home-hero' && key !== 'rooftop') {
+        this.textures.get(key).setFilter(Phaser.Textures.FilterMode.NEAREST)
+      }
     }
     this.registry.set('settings', readSettings())
     this.registry.set('mode', 'cpu')

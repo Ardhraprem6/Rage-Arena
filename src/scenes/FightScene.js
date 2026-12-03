@@ -316,10 +316,15 @@ export class FightScene extends Phaser.Scene {
   endRound(winner, reason) {
     this.phase = 'round-end'
     this.phaseFrames = MATCH.roundEndFrames
-    this.fighters.forEach((fighter) => fighter.stopActions())
+    this.fighters.forEach((fighter, index) => {
+      if (index === winner) fighter.celebrate()
+      else fighter.stopActions()
+    })
     if (winner !== null) this.wins[winner] += 1
     const side = winner === 1 && this.match.mode === 'cpu' ? 'COMPUTER' : `PLAYER ${winner + 1}`
-    this.hud.announce(reason, winner === null ? 'ROUND DRAW' : `${side} WINS THE ROUND`)
+    const celLabel = winner !== null ? this.fighters[winner].config.signature?.celebration?.label : ''
+    const subtitle = winner === null ? 'ROUND DRAW' : celLabel ? `${side} WINS · ${celLabel}` : `${side} WINS THE ROUND`
+    this.hud.announce(reason, subtitle)
   }
 
   async nextRound() {

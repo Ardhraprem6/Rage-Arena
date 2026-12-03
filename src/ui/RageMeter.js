@@ -7,8 +7,8 @@ export class RageMeter {
     this.key = key
     const track = []
     this.segments = Array.from({ length: RAGE.hitsToCharge }, (_, index) => {
-      const offset = 127 + index * 27
-      track.push(scene.add.rectangle(offset, 0, 23, 9, 0x322a3f).setOrigin(0, 0.5))
+      const offset = 136 + index * 27
+      track.push(scene.add.rectangle(offset, 0, 23, 9, 0x2d1e25).setOrigin(0, 0.5).setStrokeStyle(1, 0x5c413c))
       return scene.add.rectangle(offset, 0, 23, 9, color).setOrigin(0, 0.5)
     })
     this.caption = label(scene, 0, 0, 'RAGE', { size: 14, mono: true, origin: [0, 0.5] })
@@ -24,6 +24,6 @@ export class RageMeter {
     }
     const ready = this.key ? `RAGE READY [${this.key}]` : 'RAGE READY'
     const caption = rageActive ? `RAGE ${(rageFrames / SIM_FPS).toFixed(1)}s` : rageReady ? ready : 'RAGE'
-    this.caption.setText(caption).setColor(rageActive || rageReady ? '#ffd893' : COLORS.muted)
+    this.caption.setText(caption).setColor(rageActive || rageReady ? '#e8b85c' : COLORS.muted)
   }
 }

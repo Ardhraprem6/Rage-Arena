@@ -31,6 +31,11 @@ export class Fighter {
   get maxX() { return this.bounds.right - this.config.body.width / 2 }
   get pose() {
     if (this.attack.current) return this.attack.pose
+    if (this.state === 'celebrate') {
+      return this.grounded
+        ? { key: 'rage', tick: this.stateTick }
+        : { key: 'jump', tick: this.verticalSpeed + 650, duration: 1300 }
+    }
     if (this.state === 'walk') return { key: 'walk', tick: this.strideTick }
     if (this.state === 'land') return { key: 'land', tick: LANDING_FRAMES - this.landing, duration: LANDING_FRAMES }
     if (this.state === 'getup') return { key: 'land', tick: GETUP_FRAMES - this.knockdown, duration: GETUP_FRAMES }
@@ -53,6 +58,8 @@ export class Fighter {
     this.pushSpeed = 0
     this.stun = 0
     this.knockdown = 0
+    this.celebrating = false
+    this.celebrationHops = 0
     this.rageFrames = 0
     this.state = 'idle'
     this.stateTick = 0
@@ -70,6 +77,21 @@ export class Fighter {
     this.attack.cancel()
   }
 
+  celebrate() {
+    this.stopActions()
+    this.celebrating = true
+    this.celebrationHops = 0
+    this.state = 'celebrate'
+    this.stateTick = 0
+    const cel = this.config.signature?.celebration
+    if (cel && cel.jumpSpeed > 0 && this.grounded) {
+      this.grounded = false
+      this.verticalSpeed = -cel.jumpSpeed
+      this.airSpeed = 0
+      this.celebrationHops = 1
+    }
+  }
+
   face(other) {
     if (this.attack.current || this.stun || this.knockdown || this.rageStartup || this.knockedOut || this.x === other.x) return
     this.facing = Math.sign(other.x - this.x)
@@ -77,9 +99,9 @@ export class Fighter {
 
   step(command = NEUTRAL) {
     this.attack.advance()
+    if (this.knockdown > 0 && --this.knockdown === 0) this.stun = 0
     const stunned = this.stun > 0
     if (stunned) this.stun -= 1
-    if (this.knockdown > 0 && --this.knockdown === 0) this.stun = 0
     if (this.rageActive) this.rageFrames -= 1
     if (this.rageStartup > 0) this.rageStartup -= 1
     if (this.landing > 0) this.landing -= 1
@@ -89,6 +111,29 @@ export class Fighter {
     else if (this.attackBuffer && --this.attackBuffer.frames === 0) this.attackBuffer = null
 
     this.rageBuffer = command.power && this.rageReady ? RAGE.inputBufferFrames : Math.max(0, this.rageBuffer - 1)
+    if (this.celebrating) {
+      this.x += this.pushSpeed * STEP_SECONDS
+      this.clampX()
+      this.pushSpeed = Math.sign(this.pushSpeed) * Math.max(0, Math.abs(this.pushSpeed) - PUSH_DECELERATION * STEP_SECONDS)
+      if (!this.grounded) {
+        this.verticalSpeed += this.jumpGravity * STEP_SECONDS
+        this.y = Math.min(this.bounds.floor, this.y + this.verticalSpeed * STEP_SECONDS)
+        if (this.y === this.bounds.floor) {
+          this.grounded = true
+          this.verticalSpeed = 0
+          const cel = this.config.signature?.celebration
+          if (cel && this.celebrationHops < (cel.hops ?? 1)) {
+            this.grounded = false
+            this.verticalSpeed = -cel.jumpSpeed * 0.9
+            this.celebrationHops += 1
+          }
+        }
+      }
+      this.state = 'celebrate'
+      this.stateTick += 1
+      return
+    }
+
     const canAct = !stunned && !this.knockdown && !this.knockedOut && !this.attack.current && !this.rageStartup
     this.blocking = this.grounded && (stunned ? this.blocking : canAct && command.block)
     if (canAct && !this.blocking) {
