@@ -66,8 +66,8 @@ body { margin: 0; }
   justify-content: space-between;
   min-height: 100svh;
   background:
-    linear-gradient(180deg, rgb(8 10 18 / 72%) 0%, rgb(8 10 18 / 0%) 13%, rgb(8 10 18 / 0%) 74%, rgb(10 12 22 / 94%) 100%),
-    var(--hero-image) center 10% / cover no-repeat,
+    linear-gradient(180deg, rgb(8 10 18 / 64%) 0%, rgb(8 10 18 / 0%) 11%, rgb(8 10 18 / 0%) 76%, rgb(10 12 22 / 94%) 100%),
+    var(--hero-image) center top / cover no-repeat,
     #0b0e19;
 }
 
