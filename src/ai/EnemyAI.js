@@ -1,4 +1,5 @@
 import { NEUTRAL } from '../characters/Fighter.js'
+import { FIGHTER_SCALE } from '../config/matchConfig.js'
 
 const PROFILES = {
   easy: { reaction: 21, guard: 0.26, aggression: 0.52, jump: 0.08, spacing: 13 },
@@ -9,7 +10,7 @@ const PROFILES = {
 export const DIFFICULTIES = Object.keys(PROFILES)
 
 function reach(move, target) {
-  return move.hitbox.offset + move.hitbox.reach + target.config.body.width / 2
+  return (move.hitbox.offset + move.hitbox.reach) * FIGHTER_SCALE + target.body.width / 2
 }
 
 export class EnemyAI {
@@ -42,7 +43,7 @@ export class EnemyAI {
     const distance = Math.abs(dx)
     const direction = Math.sign(dx)
     const enemyAttack = opponent.attack.current
-    if (self.grounded && enemyAttack && enemyAttack.facing === -direction
+    if (self.grounded && enemyAttack && !enemyAttack.move.throw && enemyAttack.facing === -direction
       && enemyAttack.tick < enemyAttack.move.startup + enemyAttack.move.active
       && distance < reach(enemyAttack.move, self) + 15 && random() < profile.guard) {
       return { ...NEUTRAL, block: true }
@@ -55,9 +56,10 @@ export class EnemyAI {
     const jump = self.grounded && distance > kickReach + 70 && random() < profile.jump
     if (distance > Math.max(punchReach, kickReach)) return { ...NEUTRAL, move: direction, jump }
 
-    if (opponent.y < self.y - self.config.body.height * 0.7) return { ...NEUTRAL, move: -direction }
+    if (opponent.y < self.y - self.body.height * 0.7) return { ...NEUTRAL, move: -direction }
     if (random() < profile.aggression) {
-      const useKick = distance > punchReach || (distance <= kickReach && random() < 0.39)
+      const useKick = (punch.throw && (!self.grounded || !opponent.grounded))
+        || distance > punchReach || (distance <= kickReach && random() < 0.39)
       return { ...NEUTRAL, attack: useKick ? 'kick' : 'punch' }
     }
     return { ...NEUTRAL, move: random() < 0.45 ? -direction : direction }

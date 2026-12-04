@@ -17,7 +17,7 @@ export class BootScene extends Phaser.Scene {
     this.load.setPath(`${import.meta.env.BASE_URL}assets/`)
     for (const stage of STAGES) this.load.image(stage.id, `backgrounds/${stage.source}`)
     this.load.image('home-hero', 'backgrounds/home-hero.png')
-    this.load.atlas(FIGHTER_PREVIEWS, 'characters/previews.webp', 'characters/previews.json')
+    this.load.multiatlas(FIGHTER_PREVIEWS, 'characters/previews.json', `${import.meta.env.BASE_URL}assets/characters/`)
     this.load.image('impact-spark', 'effects/impact-spark.png')
     this.load.spritesheet(GEAR_TEXTURE, `ui/${GEAR_ART}`, { frameWidth: GEAR_ICON_SIZE, frameHeight: GEAR_ICON_SIZE })
     this.load.audio('hit', 'audio/hit.wav')
@@ -33,7 +33,9 @@ export class BootScene extends Phaser.Scene {
       return
     }
     for (const key of textures) {
-      if (key !== FIGHTER_PREVIEWS && key !== 'home-hero' && key !== 'kyoto') {
+      if (key === FIGHTER_PREVIEWS || key === 'home-hero' || key === 'kyoto') {
+        this.textures.get(key).setFilter(Phaser.Textures.FilterMode.LINEAR)
+      } else {
         this.textures.get(key).setFilter(Phaser.Textures.FilterMode.NEAREST)
       }
     }
@@ -41,7 +43,10 @@ export class BootScene extends Phaser.Scene {
     this.registry.set('mode', 'cpu')
     initializeProgression(this.game)
     startBackgroundMusic(this)
-    await document.fonts.load('24px Workbench').catch(() => {})
+    await Promise.allSettled([
+      document.fonts.load('24px Workbench'),
+      document.fonts.load('24px "Trade Winds"'),
+    ])
     this.scene.start('Menu')
   }
 }

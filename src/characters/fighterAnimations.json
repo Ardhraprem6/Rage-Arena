@@ -1,0 +1,191 @@
+{
+  "clips": {
+    "idle": {
+      "count": 8,
+      "hold": 7,
+      "loop": true
+    },
+    "walk": {
+      "count": 16,
+      "hold": 1,
+      "loop": true
+    },
+    "backstep": {
+      "count": 16,
+      "hold": 1,
+      "loop": true
+    },
+    "walk-start": {
+      "count": 4,
+      "hold": 1,
+      "loop": false
+    },
+    "backstep-start": {
+      "count": 4,
+      "hold": 1,
+      "loop": false
+    },
+    "jump": {
+      "count": 14,
+      "hold": 2,
+      "loop": false
+    },
+    "land": {
+      "count": 5,
+      "hold": 1,
+      "loop": false
+    },
+    "block": {
+      "count": 5,
+      "hold": 2,
+      "loop": false
+    },
+    "guard-release": {
+      "count": 4,
+      "hold": 1,
+      "loop": false
+    },
+    "hit": {
+      "count": 8,
+      "hold": 2,
+      "loop": false
+    },
+    "tumble": {
+      "count": 10,
+      "hold": 2,
+      "loop": false
+    },
+    "ko": {
+      "count": 5,
+      "hold": 2,
+      "loop": false
+    },
+    "getup": {
+      "count": 9,
+      "hold": 1,
+      "loop": false
+    },
+    "rage": {
+      "count": 7,
+      "hold": 2,
+      "loop": false
+    },
+    "celebrate": {
+      "count": 12,
+      "hold": 4,
+      "loop": false
+    },
+    "punch-startup": {
+      "count": 7,
+      "hold": 1,
+      "loop": false
+    },
+    "punch-active": {
+      "count": 4,
+      "hold": 1,
+      "loop": false
+    },
+    "punch-recovery": {
+      "count": 9,
+      "hold": 1,
+      "loop": false
+    },
+    "kick-startup": {
+      "count": 8,
+      "hold": 1,
+      "loop": false
+    },
+    "kick-active": {
+      "count": 4,
+      "hold": 1,
+      "loop": false
+    },
+    "kick-recovery": {
+      "count": 10,
+      "hold": 1,
+      "loop": false
+    }
+  },
+  "fighters": {
+    "ryu": {
+      "walkDistance": 150.82,
+      "backstepDistance": 119.15,
+      "idleHold": 8
+    },
+    "akari": {
+      "walkDistance": 140.98,
+      "backstepDistance": 111.38,
+      "idleHold": 6
+    },
+    "arjun": {
+      "walkDistance": 154.1,
+      "backstepDistance": 121.74,
+      "idleHold": 9
+    },
+    "arudora": {
+      "walkDistance": 144.26,
+      "backstepDistance": 113.97,
+      "idleHold": 6
+    },
+    "ren": {
+      "walkDistance": 186.89,
+      "backstepDistance": 147.64,
+      "idleHold": 5
+    },
+    "chun-li": {
+      "walkDistance": 127.87,
+      "backstepDistance": 101.02,
+      "idleHold": 7
+    },
+    "dhalsim": {
+      "walkDistance": 160.66,
+      "backstepDistance": 126.92,
+      "idleHold": 9
+    },
+    "gen": {
+      "walkDistance": 121.31,
+      "backstepDistance": 95.84,
+      "idleHold": 9
+    },
+    "mei": {
+      "walkDistance": 144.26,
+      "backstepDistance": 113.97,
+      "idleHold": 8
+    },
+    "kuro": {
+      "walkDistance": 160.66,
+      "backstepDistance": 126.92,
+      "idleHold": 7
+    },
+    "tora": {
+      "walkDistance": 177.05,
+      "backstepDistance": 139.87,
+      "idleHold": 6
+    },
+    "mika": {
+      "walkDistance": 124.59,
+      "backstepDistance": 98.43,
+      "idleHold": 5
+    },
+    "zora": {
+      "walkDistance": 150.82,
+      "backstepDistance": 119.15,
+      "idleHold": 6
+    },
+    "cammy": {
+      "walkDistance": 173.77,
+      "backstepDistance": 137.28,
+      "idleHold": 5
+    },
+    "e-honda": {
+      "walkDistance": 140.98,
+      "backstepDistance": 111.38,
+      "idleHold": 10
+    },
+    "rook": {
+      "walkDistance": 137.7,
+      "backstepDistance": 108.79,
+      "idleHold": 7
+    }
+  }
+}

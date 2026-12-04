@@ -15,7 +15,7 @@ export const gameConfig = {
   height: VIEW.height,
   backgroundColor: '#0b101c',
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH, expandParent: false },
-  render: { antialias: true, roundPixels: true },
+  render: { antialias: true, roundPixels: false },
   callbacks: {
     postBoot(game) {
       game.canvas.setAttribute('aria-label', 'RAGE ARENA arcade fighting game')

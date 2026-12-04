@@ -1,5 +1,6 @@
 export const VIEW = { width: 1280, height: 720 }
 export const SIM_FPS = 60
+export const FIGHTER_SCALE = 1.42
 
 export const MATCH = {
   stepMs: 1000 / SIM_FPS,
@@ -8,8 +9,8 @@ export const MATCH = {
   readyFrames: 84,
   roundEndFrames: 132,
   gravity: 2240,
-  bounds: { left: 48, right: 1232, floor: 582 },
-  spawns: [412, 868],
+  bounds: { left: 85, right: 1195, floor: 614 },
+  spawns: [430, 850],
 }
 
 export const RAGE = {

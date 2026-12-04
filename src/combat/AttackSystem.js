@@ -27,10 +27,13 @@ export class AttackSystem {
 
   get pose() {
     const { name, move, tick } = this.current
-    if (tick < move.startup) return { key: `${name}-startup`, tick, duration: move.startup }
+    const action = move.throw ? 'throw' : name
+    if (tick < move.startup) return { key: `${action}-startup`, tick, duration: move.startup }
     const activeTick = tick - move.startup
-    if (activeTick < move.active) return { key: `${name}-active`, tick: activeTick, duration: move.active }
-    return { key: `${name}-recovery`, tick: activeTick - move.active, duration: move.recovery }
+    if (activeTick < move.active) {
+      return { key: move.throw ? 'throw-grab' : `${name}-active`, tick: activeTick, duration: move.active }
+    }
+    return { key: `${action}-recovery`, tick: activeTick - move.active, duration: move.recovery }
   }
 
   getHitbox(fighter, target) {

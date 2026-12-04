@@ -16,7 +16,7 @@ export function label(scene, x, y, text, options = {}) {
     size = 20, color = COLORS.white, mono = false, retro = false,
     origin = [0, 0], spacing = 0, wrapWidth = 0,
   } = options
-  const fontFamily = retro ? 'Workbench, Impact, sans-serif'
+  const fontFamily = retro ? 'Trade Winds, Impact, sans-serif'
     : mono ? 'IBM Plex Mono, Consolas, monospace' : 'Barlow Condensed, Impact, Arial Narrow, sans-serif'
   const style = { fontFamily, fontSize: size, color, align: origin[0] === 0.5 ? 'center' : 'left' }
   if (wrapWidth > 0) style.wordWrap = { width: wrapWidth, useAdvancedWrap: true }

@@ -5,3 +5,4 @@ dist/
 *.backup
 *.bak
 vite.config.disabled
+scratch/

@@ -1,4 +1,4 @@
-import { MATCH, RAGE } from '../config/matchConfig.js'
+import { FIGHTER_SCALE, MATCH, RAGE } from '../config/matchConfig.js'
 import { AttackSystem } from '../combat/AttackSystem.js'
 import { movementWithArmor } from '../progression/GearCatalog.js'
 
@@ -6,6 +6,8 @@ const STEP_SECONDS = MATCH.stepMs / 1000
 const PUSH_DECELERATION = 1540
 const INPUT_BUFFER_FRAMES = 6
 const LANDING_FRAMES = 5
+const FIRST_STEP_FRAMES = 4
+const GUARD_RELEASE_FRAMES = 4
 const KNOCKDOWN_FRAMES = 44
 const GETUP_FRAMES = 12
 
@@ -15,30 +17,36 @@ export class Fighter {
   constructor(config, bounds, { weapon = null, armor = null } = {}) {
     this.config = config
     this.bounds = bounds
+    this.body = { width: config.body.width * FIGHTER_SCALE, height: config.body.height * FIGHTER_SCALE }
     this.weapon = weapon
     this.armor = armor
     this.speed = movementWithArmor(config.speed, armor)
     this.jumpGravity = config.jumpGravity ?? MATCH.gravity
     this.attack = new AttackSystem(weapon ? { ...config.attacks, weapon: weapon.move } : config.attacks)
     this.rageCharge = 0
-    this.reset(bounds.left + config.body.width / 2, 1)
+    this.reset(this.minX, 1)
   }
 
   get knockedOut() { return this.health === 0 }
   get rageReady() { return this.rageCharge >= RAGE.hitsToCharge }
   get rageActive() { return this.rageFrames > 0 }
-  get minX() { return this.bounds.left + this.config.body.width / 2 }
-  get maxX() { return this.bounds.right - this.config.body.width / 2 }
+  get minX() { return this.bounds.left + this.body.width / 2 }
+  get maxX() { return this.bounds.right - this.body.width / 2 }
   get pose() {
     if (this.attack.current) return this.attack.pose
     if (this.state === 'celebrate') {
       return this.grounded
-        ? { key: 'rage', tick: this.stateTick }
+        ? { key: 'celebrate', tick: this.stateTick }
         : { key: 'jump', tick: this.verticalSpeed + 650, duration: 1300 }
     }
-    if (this.state === 'walk') return { key: 'walk', tick: this.strideTick }
+    if (this.state === 'walk') {
+      const clip = this.walkDirection < 0 ? 'backstep' : 'walk'
+      if (this.stateTick < FIRST_STEP_FRAMES) return { key: `${clip}-start`, tick: this.stateTick }
+      return { key: clip, tick: this.stridePhase, duration: 1 }
+    }
     if (this.state === 'land') return { key: 'land', tick: LANDING_FRAMES - this.landing, duration: LANDING_FRAMES }
-    if (this.state === 'getup') return { key: 'land', tick: GETUP_FRAMES - this.knockdown, duration: GETUP_FRAMES }
+    if (this.state === 'getup') return { key: 'getup', tick: GETUP_FRAMES - this.knockdown, duration: GETUP_FRAMES }
+    if (this.state === 'ko' && !this.grounded) return { key: 'tumble', tick: this.stateTick }
     if (this.state === 'jump') {
       const { jumpSpeed } = this.config
       return { key: 'jump', tick: this.verticalSpeed + jumpSpeed, duration: 2 * jumpSpeed }
@@ -51,10 +59,13 @@ export class Fighter {
     this.y = this.bounds.floor
     this.facing = facing
     this.grounded = true
+    this.throwPose = null
+    this.slamPose = null
     this.health = this.config.health
     this.verticalSpeed = 0
     this.airSpeed = 0
-    this.strideTick = 0
+    this.stridePhase = 0
+    this.walkDirection = 0
     this.pushSpeed = 0
     this.stun = 0
     this.knockdown = 0
@@ -112,6 +123,7 @@ export class Fighter {
 
     this.rageBuffer = command.power && this.rageReady ? RAGE.inputBufferFrames : Math.max(0, this.rageBuffer - 1)
     if (this.celebrating) {
+      this.stateTick += 1
       this.x += this.pushSpeed * STEP_SECONDS
       this.clampX()
       this.pushSpeed = Math.sign(this.pushSpeed) * Math.max(0, Math.abs(this.pushSpeed) - PUSH_DECELERATION * STEP_SECONDS)
@@ -126,11 +138,10 @@ export class Fighter {
             this.grounded = false
             this.verticalSpeed = -cel.jumpSpeed * 0.9
             this.celebrationHops += 1
-          }
+          } else this.stateTick = 0
         }
       }
       this.state = 'celebrate'
-      this.stateTick += 1
       return
     }
 
@@ -149,6 +160,7 @@ export class Fighter {
       this.walkSpeed += Math.sign(difference) * increment
     } else this.walkSpeed = 0
 
+    const priorX = this.x
     this.x += ((this.grounded ? this.walkSpeed : this.airSpeed) + this.pushSpeed) * STEP_SECONDS
     this.clampX()
     this.pushSpeed = Math.sign(this.pushSpeed) * Math.max(0, Math.abs(this.pushSpeed) - PUSH_DECELERATION * STEP_SECONDS)
@@ -161,9 +173,14 @@ export class Fighter {
         this.verticalSpeed = 0
         this.airSpeed = 0
         if (!this.knockdown && !this.knockedOut) this.landing = LANDING_FRAMES
+        if (this.state === 'ko') this.stateTick = 0
       }
     }
 
+    const distance = Math.abs(this.x - priorX)
+    const direction = Math.sign(this.walkSpeed * this.facing)
+    const releasedGuard = this.state === 'block'
+      || (this.state === 'guard-release' && this.stateTick + 1 < GUARD_RELEASE_FRAMES)
     const state = this.knockedOut ? 'ko'
       : this.knockdown > GETUP_FRAMES ? 'ko'
       : this.knockdown > 0 ? 'getup'
@@ -172,10 +189,15 @@ export class Fighter {
       : stunned ? 'hit'
       : !this.grounded ? 'jump'
       : this.landing ? 'land'
-      : this.walkSpeed ? 'walk' : 'idle'
-    if (state === 'walk') this.strideTick += this.walkSpeed * this.facing / this.speed
-    else if (state === 'idle') this.strideTick = 0
-    this.stateTick = state === this.state ? this.stateTick + 1 : 0
+      : direction && distance > 0.001 ? 'walk'
+      : releasedGuard ? 'guard-release' : 'idle'
+    const changingDirection = state === 'walk' && direction !== this.walkDirection
+    if (state === 'walk' && this.state === 'walk' && !changingDirection && this.stateTick >= FIRST_STEP_FRAMES - 1) {
+      const stride = direction < 0 ? this.config.sheet.backstepDistance : this.config.sheet.walkDistance
+      this.stridePhase = (this.stridePhase + distance / (stride * FIGHTER_SCALE)) % 1
+    } else this.stridePhase = 0
+    this.walkDirection = state === 'walk' ? direction : 0
+    this.stateTick = state === this.state && !changingDirection ? this.stateTick + 1 : 0
     this.state = state
   }
 
@@ -186,7 +208,9 @@ export class Fighter {
       this.airSpeed = move * this.speed * this.config.airTravel
       this.jumpBuffer = 0
     }
-    if (this.attackBuffer && this.attack.start(this.attackBuffer.name, this.facing)) {
+    const bufferedMove = this.attack.moves[this.attackBuffer?.name]
+    if (this.attackBuffer && (!bufferedMove?.throw || this.grounded)
+      && this.attack.start(this.attackBuffer.name, this.facing)) {
       const attackName = this.attackBuffer.name
       const signature = this.config.signature?.[attackName]
       if (signature) {
@@ -227,12 +251,18 @@ export class Fighter {
     this.landing = 0
     if (!blocked) this.health = Math.max(0, this.health - damage)
 
-    const fallDown = !blocked && (attackName === 'kick' || this.knockedOut)
+    const slammed = attackName === 'throw'
+    const fallDown = !blocked && (attackName === 'kick' || slammed || this.knockedOut)
+    const landing = slammed ? move.throw?.motion?.at(-1) : null
+    this.slamPose = landing
+      ? { key: landing.pose, tick: landing.tick, angle: direction * landing.turn, offsetY: -landing.rise * FIGHTER_SCALE }
+      : null
     if (fallDown) {
       this.knockdown = this.knockedOut ? 0 : KNOCKDOWN_FRAMES
-      this.grounded = false
-      this.verticalSpeed = -310
-      this.airSpeed = direction * Math.max(210, move.knockback * 0.56)
+      this.grounded = slammed
+      this.verticalSpeed = slammed ? 0 : -310
+      this.airSpeed = slammed ? 0 : direction * Math.max(210, move.knockback * 0.56)
+      if (slammed) this.y = this.bounds.floor
       this.pushSpeed = 0
       this.stun = KNOCKDOWN_FRAMES
       this.state = 'ko'

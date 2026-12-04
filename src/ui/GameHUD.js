@@ -5,25 +5,26 @@ import { HealthBar } from './HealthBar.js'
 import { RageMeter } from './RageMeter.js'
 
 export class GameHUD {
-  constructor(scene, fighters, stage, mode, pause) {
+  constructor(scene, arenaLayer, fighters, stage, mode, pause) {
     this.scene = scene
-    const top = scene.add.rectangle(0, 0, VIEW.width, 128, 0x0e080d, 0.90).setOrigin(0)
-    const topLine = scene.add.rectangle(0, 128, VIEW.width, 2, COLORS.gold, 0.35).setOrigin(0)
-    const bottom = scene.add.rectangle(0, 648, VIEW.width, 72, 0x0e080d, 0.90).setOrigin(0)
-    const bottomLine = scene.add.rectangle(0, 648, VIEW.width, 1, COLORS.gold, 0.3).setOrigin(0)
+    this.layer = scene.add.layer()
+    this.camera = scene.cameras.add().ignore(arenaLayer)
+    scene.cameras.main.ignore(this.layer)
+    this.topBar = scene.add.rectangle(VIEW.width / 2, 0, VIEW.width, 110, 0x0e080d, 0.78).setOrigin(0.5, 0)
+    this.bottomBar = scene.add.rectangle(VIEW.width / 2, 655, VIEW.width, 65, 0x0e080d, 0.78).setOrigin(0.5, 0)
     this.bars = [
-      new HealthBar(scene, 52, 66, 476, 22, COLORS.red),
-      new HealthBar(scene, 752, 66, 476, 22, COLORS.teal, true),
+      new HealthBar(scene, 52, 56, 476, 21, COLORS.red),
+      new HealthBar(scene, 752, 56, 476, 21, COLORS.teal, true),
     ]
     this.rageMeters = [
-      new RageMeter(scene, 294, 107, COLORS.red, RAGE_KEYS[0]),
-      new RageMeter(scene, 752, 107, COLORS.teal, mode === 'cpu' ? null : RAGE_KEYS[1]),
+      new RageMeter(scene, 294, 92, COLORS.red, RAGE_KEYS[0]),
+      new RageMeter(scene, 752, 92, COLORS.teal, mode === 'cpu' ? null : RAGE_KEYS[1]),
     ]
-    this.timer = label(scene, 640, 15, '', { size: 64, retro: true, origin: [0.5, 0] })
-    this.round = label(scene, 640, 86, '', { size: 15, mono: true, origin: [0.5, 0], spacing: 1 })
+    this.timer = label(scene, 640, 10, '', { size: 59, retro: true, origin: [0.5, 0] })
+    this.round = label(scene, 640, 77, '', { size: 15, mono: true, origin: [0.5, 0], spacing: 1 })
     this.markers = [0, 1].map((side) => Array.from({ length: MATCH.roundsToWin }, (_, index) => {
       const x = side === 0 ? 57 + index * 20 : 1223 - index * 20
-      return scene.add.rectangle(x, 102, 9, 9, 0x37262d).setAngle(45).setStrokeStyle(1, 0x705147)
+      return scene.add.rectangle(x, 91, 9, 9, 0x37262d).setAngle(45).setStrokeStyle(1, 0x705147)
     }))
     const pauseButton = button(scene, 1094, 662, 134, 38, 'ESC  PAUSE', pause, { size: 17, align: 'center' })
     this.pauseButton = pauseButton
@@ -32,25 +33,40 @@ export class GameHUD {
         size: 14, mono: true, color: '#e8b85c', origin: [0.5, 0],
       }),
     ] : [])
-    scene.add.container(0, 0, [
-      top, topLine, bottom, bottomLine, ...this.bars.map(({ root }) => root), this.timer, this.round, ...this.markers.flat(),
+    this.top = scene.add.container(0, 0, [
+      this.topBar, ...this.bars.map(({ root }) => root), this.timer, this.round, ...this.markers.flat(),
       ...this.rageMeters.map(({ root }) => root),
-      label(scene, 52, 25, fighters[0].config.name, { size: 28, spacing: 1 }),
-      label(scene, 1228, 25, fighters[1].config.name, { size: 28, origin: [1, 0], spacing: 1 }),
-      label(scene, 528, 39, 'P1', { size: 15, mono: true, color: '#f26d5b', origin: [1, 0] }),
-      label(scene, 752, 39, mode === 'cpu' ? 'CPU' : 'P2', { size: 15, mono: true, color: '#6fd4c4' }),
+      label(scene, 52, 16, fighters[0].config.name, { size: 28, spacing: 1 }),
+      label(scene, 1228, 16, fighters[1].config.name, { size: 28, origin: [1, 0], spacing: 1 }),
+      label(scene, 528, 29, 'P1', { size: 15, mono: true, color: '#f26d5b', origin: [1, 0] }),
+      label(scene, 752, 29, mode === 'cpu' ? 'CPU' : 'P2', { size: 15, mono: true, color: '#6fd4c4' }),
+    ])
+    this.bottom = scene.add.container(0, 0, [
+      this.bottomBar,
       label(scene, 52, 672, stage.name, { size: 18, spacing: 1 }),
       ...weaponHints,
       pauseButton.root,
-    ]).setDepth(30)
+    ])
 
     this.announcement = scene.add.container(0, 0, [
-      scene.add.rectangle(640, 341, 560, 138, 0x110a10, 0.93).setStrokeStyle(2, COLORS.gold, 0.85),
+      scene.add.rectangle(640, 244, 370, 108, 0x110a10, 0.91),
     ]).setDepth(35).setVisible(false)
-    this.announcementTitle = label(scene, 640, 321, '', { size: 52, retro: true, origin: [0.5, 0.5], spacing: 2, wrapWidth: 520 })
-    this.announcementSubtitle = label(scene, 640, 386, '', { size: 15, mono: true, color: '#e8b85c', origin: [0.5, 0.5], spacing: 1, wrapWidth: 510 })
+    this.announcementTitle = label(scene, 640, 234, '', { size: 42, retro: true, origin: [0.5, 0.5], wrapWidth: 350 })
+    this.announcementSubtitle = label(scene, 640, 276, '', { size: 13, mono: true, color: '#e8b85c', origin: [0.5, 0.5], wrapWidth: 350 })
     this.announcement.add([this.announcementTitle, this.announcementSubtitle])
+    this.layer.add([this.top, this.bottom, this.announcement])
     this.pauseLayer = null
+  }
+
+  resize({ width, height }) {
+    const zoom = Math.min(width / VIEW.width, height / VIEW.height)
+    this.camera.setSize(width, height).setZoom(zoom).centerOn(VIEW.width / 2, VIEW.height / 2)
+    const verticalInset = (height / zoom - VIEW.height) / 2
+    this.top.setY(-verticalInset)
+    this.bottom.setY(verticalInset)
+    this.topBar.setDisplaySize(width / zoom, this.topBar.height)
+    this.bottomBar.setDisplaySize(width / zoom, this.bottomBar.height)
+    this.pauseCover?.setDisplaySize(width / zoom, height / zoom)
   }
 
   resetRound() {
@@ -69,7 +85,7 @@ export class GameHUD {
   }
 
   announce(title, detail = '') {
-    this.announcementTitle.setText(title).setY(detail ? 323 : 340)
+    this.announcementTitle.setText(title).setY(detail ? 234 : 244)
     this.announcementSubtitle.setText(detail)
     this.announcement.setVisible(true)
   }
@@ -80,7 +96,8 @@ export class GameHUD {
 
   showPause({ resume, changeFighters, quit }) {
     const scene = this.scene
-    const cover = scene.add.rectangle(0, 0, VIEW.width, VIEW.height, 0x05060e, 0.8).setOrigin(0).setInteractive()
+    this.pauseCover = scene.add.rectangle(VIEW.width / 2, VIEW.height / 2, VIEW.width, VIEW.height, 0x05060e, 0.8)
+      .setDisplaySize(this.camera.displayWidth, this.camera.displayHeight).setInteractive()
     const window = panel(scene, 400, 156, 480, 408, 1)
     const heading = label(scene, 640, 192, 'PAUSED', { size: 61, origin: [0.5, 0], spacing: 2 })
     const controls = [
@@ -89,7 +106,8 @@ export class GameHUD {
       button(scene, 450, 416, 380, 49, 'MAIN MENU', quit, { arrow: true }),
     ]
     const hint = label(scene, 640, 510, 'ESC  RESUME', { size: 14, mono: true, color: COLORS.muted, origin: [0.5, 0] })
-    this.pauseLayer = scene.add.container(0, 0, [cover, window, heading, ...controls.map(({ root }) => root), hint]).setDepth(50)
+    this.pauseLayer = scene.add.container(0, 0, [this.pauseCover, window, heading, ...controls.map(({ root }) => root), hint]).setDepth(50)
+    this.layer.add(this.pauseLayer)
     this.pauseButton.setEnabled(false)
     return focusMenu(controls)
   }
@@ -97,6 +115,7 @@ export class GameHUD {
   hidePause() {
     this.pauseLayer.destroy()
     this.pauseLayer = null
+    this.pauseCover = null
     this.pauseButton.setEnabled(true)
   }
 }

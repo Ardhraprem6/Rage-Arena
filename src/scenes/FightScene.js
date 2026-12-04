@@ -31,7 +31,7 @@ export class FightScene extends Phaser.Scene {
     for (const id of selected) {
       if (this.textures.exists(id)) continue
       const { source } = getCharacter(id).sheet
-      this.load.atlas(id, `${source}.webp`, `${source}.json`)
+      this.load.multiatlas(id, `${source}.json`, `${import.meta.env.BASE_URL}assets/characters/`)
       this.loadingLabel ??= label(this, VIEW.width / 2, VIEW.height / 2, 'LOADING FIGHTERS', {
         size: 23, mono: true, origin: [0.5, 0.5],
       })
@@ -47,20 +47,27 @@ export class FightScene extends Phaser.Scene {
       }, { align: 'center' })
       return
     }
+    for (const id of new Set(fighters)) this.textures.get(id).setFilter(Phaser.Textures.FilterMode.LINEAR)
     this.loadingLabel?.destroy()
     const arena = getStage(stage)
-    backdrop(this, arena)
+    this.arenaLayer = this.add.layer()
+    this.arenaArt = backdrop(this, arena).setOrigin(0.5)
+    this.arenaLayer.add(this.arenaArt)
     const profile = this.registry.get('profile')
     this.fighters = fighters.map((id, side) => new Fighter(getCharacter(id), MATCH.bounds, getLoadout(profile, side, mode)))
     const mirrorMatch = fighters[0] === fighters[1]
-    this.views = this.fighters.map((fighter, side) => new FighterView(this, fighter, side, mirrorMatch))
+    this.views = this.fighters.map((fighter, side) => new FighterView(this, this.arenaLayer, fighter, side, mirrorMatch))
     this.combat = new CombatSystem(this.fighters)
     const { difficulty, audio } = this.registry.get('settings')
     this.difficulty = difficulty
     this.cpu = mode === 'cpu' ? new EnemyAI(difficulty) : null
     this.audio = audio
     this.controls = (this.cpu ? [0] : [0, 1]).map((side) => new FighterControls(side))
-    this.hud = new GameHUD(this, this.fighters, arena, mode, () => this.pauseMatch())
+    this.hud = new GameHUD(this, this.arenaLayer, this.fighters, arena, mode, () => this.pauseMatch())
+    const resizeHUD = () => this.hud.resize(this.scale.gameSize)
+    resizeHUD()
+    this.scale.on(Phaser.Scale.Events.RESIZE, resizeHUD)
+    this.events.once('shutdown', () => this.scale.off(Phaser.Scale.Events.RESIZE, resizeHUD))
     this.wins = [0, 0]
     this.round = 0
     this.accumulator = 0
@@ -78,6 +85,7 @@ export class FightScene extends Phaser.Scene {
 
   startRound() {
     this.round += 1
+    this.combat.reset()
     this.fighters.forEach((fighter, index) => fighter.reset(MATCH.spawns[index], index ? -1 : 1))
     this.views.forEach((view) => view.capturePosition())
     this.cpu?.reset()
@@ -90,6 +98,37 @@ export class FightScene extends Phaser.Scene {
     this.hud.resetRound()
     this.hud.announce(`ROUND ${this.round}`, `FIRST TO ${MATCH.roundsToWin} ROUNDS`)
     this.syncScreen(0)
+  }
+
+  fitArena(blend = 1) {
+    const { width, height } = this.scale.gameSize
+    const portrait = height > width
+    let frameWidth = VIEW.width
+    let centerX = VIEW.width / 2
+    if (portrait) {
+      const [first, second] = this.views.map(({ fighter, previousX }) => Phaser.Math.Linear(previousX, fighter.x, blend))
+      const fighterMargin = 190
+      frameWidth = Phaser.Math.Clamp(Math.abs(first - second) + fighterMargin * 2, 560, VIEW.width)
+      centerX = (first + second) / 2
+    }
+    const zoom = Math.min(width / frameWidth, height / VIEW.height)
+    const visibleWidth = width / zoom
+    const visibleHeight = height / zoom
+    const halfWidth = Math.min(VIEW.width, visibleWidth) / 2
+    centerX = Phaser.Math.Clamp(centerX, halfWidth, VIEW.width - halfWidth)
+    const floorRatio = 0.81
+    const floor = MATCH.bounds.floor
+    const centerY = portrait ? floor - (floorRatio - 0.5) * visibleHeight : VIEW.height / 2
+    const artRatio = VIEW.width / VIEW.height
+    const halfHeight = visibleHeight * 0.515 // Leave room for the impact camera shake.
+    const artHeight = Math.max(
+      visibleWidth * 1.03 / artRatio,
+      (floor - centerY + halfHeight) / floorRatio,
+      (centerY + halfHeight - floor) / (1 - floorRatio),
+    )
+    this.cameras.main.setZoom(zoom).centerOn(centerX, centerY)
+    this.arenaArt.setDisplaySize(artHeight * artRatio, artHeight)
+      .setPosition(VIEW.width / 2, floor - (floorRatio - 0.5) * artHeight)
   }
 
   handleKey(code) {
@@ -126,7 +165,11 @@ export class FightScene extends Phaser.Scene {
   }
 
   update(_time, delta) {
-    if (this.paused || this.finished) return
+    if (!this.combat || this.finished) return
+    if (this.paused) {
+      this.fitArena()
+      return
+    }
 
     this.accumulator += Math.min(delta, 100)
     let frames = 0
@@ -170,23 +213,25 @@ export class FightScene extends Phaser.Scene {
       this.playEffect('rage', 0.53)
     }
     impacts.forEach((impact) => this.showImpact(impact))
-    this.timeLeft -= 1
+    this.timeLeft = Math.max(0, this.timeLeft - 1)
 
     if (first.knockedOut && second.knockedOut) this.endRound(null, 'DOUBLE K.O.')
     else if (first.knockedOut || second.knockedOut) this.endRound(first.knockedOut ? 1 : 0, 'K.O.')
-    else if (this.timeLeft === 0) {
+    else if (this.timeLeft === 0 && !this.combat.throwSequence) {
       const lead = first.health * second.config.health - second.health * first.config.health
       this.endRound(lead === 0 ? null : Number(lead < 0), 'TIME UP')
     }
   }
 
-  syncScreen(frames, blend) {
+  syncScreen(frames, blend = 1) {
     this.views.forEach((view, index) => view.sync(this.flash[index] > 0, blend))
+    this.fitArena(blend)
     this.hud.sync(this.fighters, this.timeLeft, this.round, this.wins, frames)
   }
 
   showImpact({ defender, blocked, x, y, direction, powered, weapon, attackName }) {
-    const heavy = !blocked && (attackName === 'kick' || Boolean(weapon) || powered)
+    const slam = attackName === 'throw'
+    const heavy = !blocked && (attackName === 'kick' || slam || Boolean(weapon) || powered)
     const color = blocked ? 0x84fff2 : weapon?.color ?? (powered ? 0xff6a3d : 0xff9f45)
     const coreColor = blocked ? 0xd9fffb : 0xfff3b8
 
@@ -221,12 +266,14 @@ export class FightScene extends Phaser.Scene {
           .setDepth(13.2).setBlendMode(Phaser.BlendModes.ADD)
         particles.push({ dot, vx: Math.cos(angle) * speed + direction * 1.4, vy: Math.sin(angle) * speed - 0.8 })
       }
-      this.cameras.main.shake(heavy ? 110 : 65, heavy ? 0.0065 : 0.0032)
+      this.cameras.main.shake(slam ? 175 : heavy ? 110 : 65, slam ? 0.010 : heavy ? 0.0065 : 0.0032)
       this.playExplosionSound(heavy)
     }
 
+    this.arenaLayer.add([spark, ring, flashCore, ...particles.map(({ dot }) => dot)])
+    if (burst) this.arenaLayer.add(burst)
     this.effects.push({ spark, ring, flashCore, burst, particles, tick: 0, direction, heavy, blocked })
-    this.hitStop = Math.max(this.hitStop, blocked ? 3 : heavy ? 6 : 4)
+    this.hitStop = Math.max(this.hitStop, blocked ? 3 : slam ? 9 : heavy ? 6 : 4)
     if (!blocked) this.flash[this.fighters.indexOf(defender)] = 3
     this.playEffect(blocked ? 'guard' : 'hit', heavy ? 0.52 : 0.44)
   }

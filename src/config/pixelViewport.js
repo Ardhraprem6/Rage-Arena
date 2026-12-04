@@ -3,26 +3,32 @@ import { VIEW } from './matchConfig.js'
 
 export function fitPixelViewport(game) {
   const host = game.canvas.parentElement
+  let fullBleed = false
 
   function frameScene(scene) {
     const { width, height } = game.scale.gameSize
+    const zoom = Math.min(width / VIEW.width, height / VIEW.height)
     scene.cameras.main.setSize(width, height)
-      .setZoom(width / VIEW.width, height / VIEW.height)
+      .setZoom(zoom)
       .centerOn(VIEW.width / 2, VIEW.height / 2)
   }
 
   const scenes = game.scene.getScenes(false)
   for (const scene of scenes) {
-    scene.sys.events.on(Phaser.Scenes.Events.START, () => frameScene(scene))
+    scene.sys.events.on(Phaser.Scenes.Events.START, () => {
+      fullBleed = scene.sys.settings.key === 'Fight'
+      resize()
+    })
   }
 
   function resize() {
     if (!host.clientWidth || !host.clientHeight) return
     const fit = Math.min(host.clientWidth / VIEW.width, host.clientHeight / VIEW.height)
-    // Match the fitted screen in device pixels, with a 4K limit on the render surface.
-    const density = Math.min(fit * (window.devicePixelRatio || 1), 3)
-    const width = Math.max(1, Math.round(VIEW.width * density))
-    const height = Math.max(1, Math.round(VIEW.height * density))
+    const cssWidth = fullBleed ? host.clientWidth : VIEW.width * fit
+    const cssHeight = fullBleed ? host.clientHeight : VIEW.height * fit
+    const density = Math.min(window.devicePixelRatio || 1, 3840 / cssWidth, 2160 / cssHeight)
+    const width = Math.max(1, Math.round(cssWidth * density))
+    const height = Math.max(1, Math.round(cssHeight * density))
     const { gameSize } = game.scale
     if (width !== gameSize.width || height !== gameSize.height) game.scale.setGameSize(width, height)
     for (const scene of scenes) {
