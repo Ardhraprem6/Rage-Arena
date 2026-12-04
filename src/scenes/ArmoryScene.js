@@ -56,8 +56,14 @@ export class ArmoryScene extends Phaser.Scene {
     this.rows = GEAR.filter((item) => item.type === category).map((item) => {
       const root = this.itemTemplate.content.firstElementChild.cloneNode(true)
       const icon = root.querySelector('.armory-icon')
-      icon.style.backgroundSize = `${GEAR.length * 100}% 100%`
-      icon.style.backgroundPositionX = `${item.icon * 100 / (GEAR.length - 1)}%`
+      if (item.iconPath) {
+        icon.style.backgroundImage = `url('${import.meta.env.BASE_URL}${item.iconPath}')`
+        icon.style.backgroundSize = 'contain'
+        icon.style.backgroundPosition = 'center'
+      } else {
+        icon.style.backgroundSize = `${GEAR.length * 100}% 100%`
+        icon.style.backgroundPositionX = `${item.icon * 100 / (GEAR.length - 1)}%`
+      }
       root.querySelector('h2').textContent = item.name
       root.querySelector('.armory-item-info p').textContent = gearDescription(item)
       const action = root.querySelector('[data-choose]')
@@ -89,7 +95,7 @@ export class ArmoryScene extends Phaser.Scene {
       const purchased = owned.includes(item.id)
       const balanceNeeded = item.price - coins
       root.dataset.equipped = String(equipped)
-      price.textContent = purchased ? 'Owned' : `${item.price.toLocaleString('en-US')} coins`
+      price.textContent = purchased ? (item.price === 0 ? 'Owned · Free' : 'Owned') : `${item.price.toLocaleString('en-US')} coins`
       action.disabled = this.busy || equipped || (!purchased && balanceNeeded > 0)
       const text = equipped ? 'Equipped' : purchased ? 'Equip' : balanceNeeded > 0
         ? `Need ${balanceNeeded.toLocaleString('en-US')} more` : 'Buy & Equip'

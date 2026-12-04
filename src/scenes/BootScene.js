@@ -19,6 +19,7 @@ export class BootScene extends Phaser.Scene {
     this.load.image('home-hero', 'backgrounds/home-hero.png')
     this.load.multiatlas(FIGHTER_PREVIEWS, 'characters/previews.json', `${import.meta.env.BASE_URL}assets/characters/`)
     this.load.image('impact-spark', 'effects/impact-spark.png')
+    this.load.image('soul-scythe', 'weapons/soul-scythe.png')
     this.load.spritesheet(GEAR_TEXTURE, `ui/${GEAR_ART}`, { frameWidth: GEAR_ICON_SIZE, frameHeight: GEAR_ICON_SIZE })
     this.load.audio('hit', 'audio/hit.wav')
     this.load.audio('guard', 'audio/guard.wav')
@@ -27,16 +28,16 @@ export class BootScene extends Phaser.Scene {
   }
 
   async create() {
-    const textures = STAGES.map(({ id }) => id).concat('impact-spark', 'home-hero', GEAR_TEXTURE, FIGHTER_PREVIEWS)
+    const textures = STAGES.map(({ id }) => id).concat('impact-spark', 'home-hero', 'soul-scythe', GEAR_TEXTURE, FIGHTER_PREVIEWS)
     if (textures.some((key) => !this.textures.exists(key))) {
       this.status.setText('ASSETS FAILED TO LOAD\nReload the game to try again.')
       return
     }
     for (const key of textures) {
-      if (key === FIGHTER_PREVIEWS || key === 'home-hero' || key === 'kyoto') {
-        this.textures.get(key).setFilter(Phaser.Textures.FilterMode.LINEAR)
-      } else {
+      if (key === 'impact-spark' || key === 'gion' || key === 'fushimi' || key === 'station') {
         this.textures.get(key).setFilter(Phaser.Textures.FilterMode.NEAREST)
+      } else {
+        this.textures.get(key).setFilter(Phaser.Textures.FilterMode.LINEAR)
       }
     }
     this.registry.set('settings', readSettings())

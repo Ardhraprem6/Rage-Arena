@@ -1,5 +1,5 @@
 import { CHARACTERS, DEFAULT_FIGHTERS } from '../characters/CharacterConfig.js'
-import { getGear } from './GearCatalog.js'
+import { DEFAULT_WEAPON_ID, getGear } from './GearCatalog.js'
 
 export const STARTING_COINS = 250
 export const LOCAL_REWARD = 120
@@ -12,6 +12,7 @@ const CPU_REWARDS = {
 }
 const SEATS = [0, 1]
 const SLOTS = ['weapon', 'armor']
+const DEFAULT_GEAR = [DEFAULT_WEAPON_ID]
 
 // Keep all fighters unlocked during pre-deploy testing; set to false when deploying to enforce coin unlocks.
 export const ALL_FIGHTERS_UNLOCKED = true
@@ -29,7 +30,7 @@ export function isFighterUnlocked(profile, id) {
 
 function profileFromSave(save) {
   const coins = Number.isSafeInteger(save?.coins) && save.coins >= 0 ? save.coins : STARTING_COINS
-  const owned = Array.isArray(save?.owned) ? [...new Set(save.owned.filter((id) => getGear(id)))] : []
+  const owned = [...new Set([...DEFAULT_GEAR, ...(Array.isArray(save?.owned) ? save.owned.filter((id) => getGear(id)) : [])])]
   const savedFighters = Array.isArray(save?.fighters) ? save.fighters.filter(isValidFighter) : []
   const fighters = [...new Set([...DEFAULT_FIGHTERS, ...savedFighters])]
   const loadouts = SEATS.map((side) => Object.fromEntries(SLOTS.map((type) => {

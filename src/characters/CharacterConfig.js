@@ -43,6 +43,7 @@ function fighterSheet(source, scaleX, scaleY) {
     walkDistance: timing.walkDistance * scaleX,
     backstepDistance: timing.backstepDistance * scaleX,
     clips,
+    anchors: timing.anchors ?? {},
   }
 }
 
@@ -213,7 +214,7 @@ export const CHARACTERS = [
       kick: { name: 'SPINNING BIRD KICK', dash: 345, lift: -290 },
       celebration: { type: 'spinning-cheer', label: 'KUNG FU SPIN', jumpSpeed: 620, hops: 1, hoverY: 0 },
     },
-    sheet: fighterSheet('chun-li', 0.7707, 0.6881),
+    sheet: fighterSheet('chun-li', 0.675, 0.69),
     attacks: {
       punch: {
         startup: 6, active: 4, recovery: 12,
