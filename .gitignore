@@ -6,3 +6,5 @@ dist/
 *.bak
 vite.config.disabled
 scratch/
+__pycache__/
+*.pyc
